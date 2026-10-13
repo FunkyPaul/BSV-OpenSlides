@@ -1,10 +1,10 @@
 [submodule "openslides-client"]
 	path = openslides-client
-	url = https://github.com/OpenSlides/openslides-client.git
+	url = https://github.com/FunkyPaul/openslides-client.git
 	branch = main
 [submodule "openslides-backend"]
 	path = openslides-backend
-	url = https://github.com/OpenSlides/openslides-backend.git
+	url = https://github.com/FunkyPaul/openslides-backend.git
 	branch = main
 [submodule "openslides-autoupdate-service"]
 	path = openslides-autoupdate-service
