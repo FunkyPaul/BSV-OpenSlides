@@ -245,7 +245,12 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
                 uid = os_client.create_participant(cfg.meeting_id, first, last, group, school)
                 log.info("Nachmeldung angelegt: user %s", uid)
                 return redirect(url_for("helper_qr", user_id=uid, neu=1))
-        return render_template("new.html", error=error, form=form)
+        try:
+            schools = os_client.structure_level_names(cfg.meeting_id)
+        except OpenSlidesError as e:  # suggestions are a convenience only
+            log.warning("Schulliste nicht geladen: %s", e)
+            schools = []
+        return render_template("new.html", error=error, form=form, schools=schools)
 
     @app.get("/__checkin/helfer/druck.pdf")
     @helper_required

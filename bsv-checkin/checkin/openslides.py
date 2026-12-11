@@ -179,6 +179,17 @@ class OpenSlidesClient:
                 return p
         return None
 
+    def structure_level_names(self, meeting_id: int) -> list[str]:
+        """Names of all structure levels ('Schulen') of the meeting, sorted."""
+        ids = self.get([f"meeting/{meeting_id}/structure_level_ids"]).get(
+            f"meeting/{meeting_id}/structure_level_ids"
+        ) or []
+        names = self.get([f"structure_level/{i}/name" for i in ids])
+        return sorted(
+            {n.strip() for n in names.values() if isinstance(n, str) and n.strip()},
+            key=str.lower,
+        )
+
     def structure_level_id(self, meeting_id: int, name: str) -> int:
         """Find the structure level (used as 'Schule') by name, create if missing."""
         ids = self.get([f"meeting/{meeting_id}/structure_level_ids"]).get(

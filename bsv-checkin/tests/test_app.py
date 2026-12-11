@@ -44,6 +44,9 @@ class FakeOS:
     def set_present(self, meeting_id, user_id, present=True):
         self.present.append((user_id, present))
 
+    def structure_level_names(self, meeting_id):
+        return ["Gymnasium A", "Realschule B"]
+
     def create_participant(self, meeting_id, first, last, group, school=""):
         uid = 100 + len(self.created)
         self.created.append((first, last, group, school))
@@ -177,3 +180,27 @@ def test_participants_marks_meeting_admins():
     people = {p.user_id: p for p in C("https://x", "a", "b").participants(3)}
     assert people[1].is_admin and not people[5].is_admin
     assert people[5].school == "GS A" and people[5].present
+
+
+def test_new_form_suggests_existing_schools(env):
+    c, _ = env
+    helper_login(c)
+    html = c.get("/__checkin/helfer/neu").get_data(as_text=True)
+    assert 'list="schulen"' in html
+    assert '<option value="Gymnasium A">' in html and '<option value="Realschule B">' in html
+
+
+def test_structure_level_names_sorted_unique():
+    from checkin.openslides import OpenSlidesClient
+
+    data = {
+        "meeting/3/structure_level_ids": [1, 2, 3],
+        "structure_level/1/name": "realschule B", "structure_level/2/name": "Gymnasium A",
+        "structure_level/3/name": "Gymnasium A",
+    }
+
+    class C(OpenSlidesClient):
+        def get(self, keys):
+            return {k: data[k] for k in keys if k in data}
+
+    assert C("https://x", "a", "b").structure_level_names(3) == ["Gymnasium A", "realschule B"]

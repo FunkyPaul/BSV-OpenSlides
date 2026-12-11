@@ -11,7 +11,10 @@
     <label for="ln">Nachname</label>
     <input id="ln" name="last_name" value="{{ form.get('last_name','') }}" required autocomplete="off">
     <label for="sc">Schule</label>
-    <input id="sc" name="school" value="{{ form.get('school','') }}" autocomplete="off">
+    <input id="sc" name="school" value="{{ form.get('school','') }}" autocomplete="off" list="schulen"
+           placeholder="Tippen für Vorschläge …">
+    <datalist id="schulen">{% for s in schools %}<option value="{{ s }}">{% endfor %}</datalist>
+    <p class="muted" style="margin:.3rem 0 0">Vorhandene Schule auswählen, damit sie nicht doppelt angelegt wird.</p>
     <label for="gr">Funktion</label>
     <select id="gr" name="group">
       <option value="delegiert">Delegierte*r (stimmberechtigt)</option>
