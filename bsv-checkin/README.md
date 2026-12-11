@@ -6,12 +6,20 @@ Kleiner Zusatzdienst für die BDK der BSV Herford. Er läuft neben einem
 - **QR-Login:** Jede*r Delegierte bekommt einen persönlichen QR-Code. Scannen
   mit Handy/iPad → automatisch in OpenSlides eingeloggt, direkt in der BDK und
   als anwesend markiert. Kein Benutzername, kein Passwort, keine E-Mail nötig.
-- **Druckpaket:** `/checkin/helfer/druck.pdf` erzeugt pro Person eine A4-Seite
+- **Druckpaket:** `/__checkin/helfer/druck.pdf` erzeugt pro Person eine A4-Seite
   mit Mandat (inkl. QR-Code) und Namensschild (90 × 55 mm zum Ausschneiden),
   sortiert nach Schule.
-- **Einlass-Seite für Helfer:** `/checkin/helfer` – Liste mit Suche,
+- **Einlass-Seite für Helfer:** `/__checkin/helfer` – Liste mit Suche,
   „QR zeigen“ (Code am Bildschirm scannen lassen, ohne Drucker),
   „Drucken“, Anwesenheit umschalten und Nachmeldungen anlegen.
+
+## Warum `/__checkin/`?
+
+Der OpenSlides-Client installiert im Browser einen Service Worker, der jede
+Seitenaufruf-Navigation auf derselben Domain abfängt und die OpenSlides-App
+ausliefert (die dann auf die Startseite umleitet). Pfade mit `__` lässt der
+Angular-Service-Worker standardmäßig durch. Deshalb liegt der Dienst unter
+`/__checkin/` und funktioniert auch auf Geräten, die OpenSlides schon kennen.
 
 ## Sicherheit
 

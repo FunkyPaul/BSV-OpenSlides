@@ -21,4 +21,4 @@ def check_token(secret: str, meeting_id: int, user_id: int, token: str) -> bool:
 
 
 def login_path(secret: str, meeting_id: int, user_id: int) -> str:
-    return f"/checkin/q/{user_id}/{make_token(secret, meeting_id, user_id)}"
+    return f"/__checkin/q/{user_id}/{make_token(secret, meeting_id, user_id)}"

@@ -1,6 +1,6 @@
 """BSV Check-in: QR login, print pack and helper page for OpenSlides 4.
 
-Runs next to OpenSlides behind the same nginx host, under /checkin/.
+Runs next to OpenSlides behind the same nginx host, under /__checkin/.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     app.secret_key = cfg.flask_secret
     app.config.update(
         SESSION_COOKIE_NAME="bsv_checkin",
-        SESSION_COOKIE_PATH="/checkin",
+        SESSION_COOKIE_PATH="/__checkin",
         SESSION_COOKIE_SECURE=cfg.public_url.startswith("https"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -126,7 +126,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         return render_template("message.html", title="Fehler", text=f"OpenSlides meldet: {e}"), 502
 
     # ----------------------------------------------------- QR login (public)
-    @app.get("/checkin/q/<int:user_id>/<token>")
+    @app.get("/__checkin/q/<int:user_id>/<token>")
     def qr_login(user_id: int, token: str):
         if not check_token(cfg.checkin_secret, cfg.meeting_id, user_id, token):
             log.info("QR-Login: ungültiger Code für user %s", user_id)
@@ -165,7 +165,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         )
 
     # -------------------------------------------------------- helper area
-    @app.route("/checkin/helfer/login", methods=["GET", "POST"])
+    @app.route("/__checkin/helfer/login", methods=["GET", "POST"])
     def helper_login():
         error = None
         if request.method == "POST":
@@ -175,19 +175,19 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
                 session["helper"] = True
                 session["csrf"] = secrets.token_urlsafe(16)
                 nxt = request.args.get("next", "")
-                return redirect(nxt if nxt.startswith("/checkin/") else url_for("helper_index"))
+                return redirect(nxt if nxt.startswith("/__checkin/") else url_for("helper_index"))
             time.sleep(1.5)  # slow down guessing
             error = "Falsches Passwort"
             log.info("Helfer-Login fehlgeschlagen von %s", request.remote_addr)
         return render_template("login.html", error=error)
 
-    @app.post("/checkin/helfer/logout")
+    @app.post("/__checkin/helfer/logout")
     @helper_required
     def helper_logout():
         session.clear()
         return redirect(url_for("helper_login"))
 
-    @app.get("/checkin/helfer")
+    @app.get("/__checkin/helfer")
     @helper_required
     def helper_index():
         people = os_client.participants(cfg.meeting_id)
@@ -200,7 +200,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
             present_count=sum(p.present for p in people),
         )
 
-    @app.get("/checkin/helfer/qr/<int:user_id>")
+    @app.get("/__checkin/helfer/qr/<int:user_id>")
     @helper_required
     def helper_qr(user_id: int):
         p = os_client.participant(cfg.meeting_id, user_id)
@@ -208,7 +208,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
             abort(404)
         return render_template("qr.html", p=p, role=role(p), new=request.args.get("neu"))
 
-    @app.get("/checkin/helfer/qr/<int:user_id>.png")
+    @app.get("/__checkin/helfer/qr/<int:user_id>.png")
     @helper_required
     def helper_qr_png(user_id: int):
         p = os_client.participant(cfg.meeting_id, user_id)
@@ -218,13 +218,13 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         r.headers["Cache-Control"] = "no-store"
         return r
 
-    @app.post("/checkin/helfer/anwesend/<int:user_id>")
+    @app.post("/__checkin/helfer/anwesend/<int:user_id>")
     @helper_required
     def helper_present(user_id: int):
         os_client.set_present(cfg.meeting_id, user_id, request.form.get("present") == "1")
         return redirect(url_for("helper_index") + f"#u{user_id}")
 
-    @app.route("/checkin/helfer/neu", methods=["GET", "POST"])
+    @app.route("/__checkin/helfer/neu", methods=["GET", "POST"])
     @helper_required
     def helper_new():
         error = None
@@ -241,7 +241,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
                 return redirect(url_for("helper_qr", user_id=uid, neu=1))
         return render_template("new.html", error=error, form=form)
 
-    @app.get("/checkin/helfer/druck.pdf")
+    @app.get("/__checkin/helfer/druck.pdf")
     @helper_required
     def helper_print_all():
         ids = {int(i) for i in request.args.get("ids", "").split(",") if i.isdigit()}
@@ -259,7 +259,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         r.headers["Cache-Control"] = "no-store"
         return r
 
-    @app.get("/checkin/health")
+    @app.get("/__checkin/health")
     def health():
         return {"ok": True}
 
