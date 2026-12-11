@@ -69,8 +69,8 @@ def test_plan_settings_groups_levels_members():
     assert len(creates) == len(V["gliederungsebenen"]) - 1
     assert any(s.data["name"] == "Bezirkssekretariat" for s in creates)
     # Vorstand per Titel, inaktiv und fremder Titel nicht; feste Accounts
-    assert "member:7:Vorstand" in k
-    assert not any(x.startswith("member:8:") or x.startswith("member:9:") for x in k)
+    assert "member:7:Vorstand" in k and "member:8:Vorstand" in k  # BeVoMi, LaDel
+    assert not any(x.startswith("member:9:") for x in k)  # inaktiv
     assert "member:16:Admin" not in k  # schon Admin
     assert "member:21:Vorstand" in k
 
@@ -82,6 +82,13 @@ def test_alias_matching():
     assert k["sl:update:5"].data == {"id": 5, "name": "Bertolt Brecht Gesamtschule"}
     assert k["sl:update:6"].data == {"id": 6, "name": "Widukind Gymnasium"}
     assert "sl:delete:5" not in k and "sl:delete:6" not in k
+
+
+def test_public_access_is_switched_off():
+    s = state()
+    s["meeting"]["enable_anonymous"] = True
+    k = keys(e.build_plan(s, V))
+    assert k["set:enable_anonymous"].data["value"] is False
 
 
 def test_plan_is_empty_when_everything_matches():

@@ -302,7 +302,7 @@
  ],
  "einstellungen": {
   "assignment_poll_ballot_paper_selection": "NUMBER_OF_DELEGATES",
-  "enable_anonymous": true,
+  "enable_anonymous": false,
   "list_of_speakers_enable_pro_contra_speech": true,
   "list_of_speakers_initially_closed": true,
   "motions_enable_reason_on_projector": true,
@@ -322,7 +322,8 @@
   "BSSP",
   "Stellv. BSSP",
   "Koop. BeVoMi",
-  "STSP"
+  "STSP",
+  "LaDel"
  ],
  "vorstand_gruppe": "Vorstand",
  "feste_accounts": [

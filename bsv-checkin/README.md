@@ -27,9 +27,9 @@ Angular-Service-Worker standardmäßig durch. Deshalb liegt der Dienst unter
   - Gruppen Standard, Admin, Delegierte, Vorstand, Gäste mit den Rechten der 22. BDK
   - eine Gliederungsebene pro Schule in Regionsfarbe (+ Bezirkssekretariat);
     ähnliche Schreibweisen werden erkannt und vereinheitlicht
-  - Einstellungen der 22. BDK, Antragseinleitung „Die N. BDK möge beschließen:“,
+  - Einstellungen der 22. BDK (ohne öffentlichen Zugang), Antragseinleitung „Die N. BDK möge beschließen:“,
     Startseitentitel/-text mit der Nummer aus dem Namen
-  - Vorstand anhand des Titels (BeVoMi, BeSek, BSSP, Stellv. BSSP, Koop. BeVoMi, STSP),
+  - Vorstand anhand des Titels (BeVoMi, BeSek, BSSP, Stellv. BSSP, Koop. BeVoMi, STSP, LaDel),
     Account „Anmeldung“ → Admin, „BSV-Vorstand“ → Vorstand (nur hinzufügen)
 
   Vor dem Ausführen zeigt eine Vorschau alle Änderungen zum Abhaken; gelöscht wird
