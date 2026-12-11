@@ -10,6 +10,7 @@ import logging
 import os
 import secrets
 import time
+from pathlib import Path
 from dataclasses import dataclass
 from functools import wraps
 
@@ -26,6 +27,7 @@ from flask import (
 )
 
 from . import einrichtung, pdf
+from .active import DEFAULT_PATH as DEFAULT_ACTIVE_PATH, ActiveMeeting, read_active
 from .openslides import OpenSlidesClient, OpenSlidesError, Participant
 from .tokens import check_token, login_path
 
@@ -46,6 +48,8 @@ class Config:
     helper_password: str
     flask_secret: str
     admin_password: str = ""  # optional: Bereich „Veranstaltung einrichten“
+    # aktuelle BDK (gemeinsam mit dem Webhook); leer = nur config.env
+    active_file: str = ""
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -68,6 +72,7 @@ class Config:
             helper_password=need("HELPER_PASSWORD"),
             flask_secret=need("FLASK_SECRET_KEY"),
             admin_password=os.environ.get("ADMIN_PASSWORD", "").strip(),
+            active_file=os.environ.get("ACTIVE_MEETING_FILE", str(DEFAULT_ACTIVE_PATH)).strip(),
         )
 
 
@@ -90,22 +95,28 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=12 * 3600,
     )
-    allowed_groups = {cfg.group_delegates, cfg.group_guests}
+    fallback = ActiveMeeting(cfg.meeting_id, cfg.group_delegates, cfg.group_guests)
+    active_path = Path(cfg.active_file) if cfg.active_file else None
+
+    def cur() -> ActiveMeeting:
+        """Current BDK, re-read on every request (switchable on the setup page)."""
+        return read_active(active_path, fallback)
 
     # ----------------------------------------------------------- helpers
     def role(p: Participant) -> str:
-        if cfg.group_delegates in p.group_ids:
+        if cur().group_delegates in p.group_ids:
             return "Delegierte*r"
-        if cfg.group_guests in p.group_ids:
+        if cur().group_guests in p.group_ids:
             return "Gast"
         return "Teilnehmer*in"
 
     def login_url(user_id: int) -> str:
-        return cfg.public_url + login_path(cfg.checkin_secret, cfg.meeting_id, user_id)
+        return cfg.public_url + login_path(cfg.checkin_secret, cur().meeting_id, user_id)
 
     def may_qr_login(p: Participant | None) -> bool:
         # Never allow QR login for admins or people outside delegates/guests.
-        return bool(p and not p.is_admin and allowed_groups.intersection(p.group_ids))
+        a = cur()
+        return bool(p and not p.is_admin and {a.group_delegates, a.group_guests}.intersection(p.group_ids))
 
     def helper_required(view):
         @wraps(view)
@@ -122,7 +133,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     def inject():
         return {
             "csrf": session.get("csrf", ""),
-            "meeting_id": cfg.meeting_id,
+            "meeting_id": cur().meeting_id,
             "is_admin": bool(session.get("admin")),
         }
 
@@ -134,10 +145,10 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     # ----------------------------------------------------- QR login (public)
     @app.get("/__checkin/q/<int:user_id>/<token>")
     def qr_login(user_id: int, token: str):
-        if not check_token(cfg.checkin_secret, cfg.meeting_id, user_id, token):
+        if not check_token(cfg.checkin_secret, cur().meeting_id, user_id, token):
             log.info("QR-Login: ungültiger Code für user %s", user_id)
             return _fail()
-        p = os_client.participant(cfg.meeting_id, user_id)
+        p = os_client.participant(cur().meeting_id, user_id)
         if not may_qr_login(p):
             log.info("QR-Login: user %s nicht erlaubt", user_id)
             return _fail()
@@ -148,11 +159,11 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
             log.warning("QR-Login user %s fehlgeschlagen: %s", user_id, e)
             return _fail()
         try:
-            os_client.set_present(cfg.meeting_id, p.user_id, True)
+            os_client.set_present(cur().meeting_id, p.user_id, True)
         except OpenSlidesError as e:  # login still works, presence is a bonus
             log.warning("Anwesenheit für user %s nicht gesetzt: %s", user_id, e)
         log.info("QR-Login ok: user %s", user_id)
-        resp = redirect(f"{cfg.public_url}/{cfg.meeting_id}")
+        resp = redirect(f"{cfg.public_url}/{cur().meeting_id}")
         resp.headers.add(
             "Set-Cookie", f"refreshId={cookie}; Path=/; Secure; HttpOnly; SameSite=Lax"
         )
@@ -196,20 +207,20 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     @app.get("/__checkin/helfer")
     @helper_required
     def helper_index():
-        people = os_client.participants(cfg.meeting_id)
+        people = os_client.participants(cur().meeting_id)
         people = [p for p in people if not p.is_admin]
         return render_template(
             "helper.html",
             people=people,
             role=role,
-            meeting_name=os_client.meeting_name(cfg.meeting_id),
+            meeting_name=os_client.meeting_name(cur().meeting_id),
             present_count=sum(p.present for p in people),
         )
 
     @app.get("/__checkin/helfer/qr/<int:user_id>")
     @helper_required
     def helper_qr(user_id: int):
-        p = os_client.participant(cfg.meeting_id, user_id)
+        p = os_client.participant(cur().meeting_id, user_id)
         if not may_qr_login(p):
             abort(404)
         return render_template("qr.html", p=p, role=role(p), new=request.args.get("neu"))
@@ -217,7 +228,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     @app.get("/__checkin/helfer/qr/<int:user_id>.png")
     @helper_required
     def helper_qr_png(user_id: int):
-        p = os_client.participant(cfg.meeting_id, user_id)
+        p = os_client.participant(cur().meeting_id, user_id)
         if not may_qr_login(p):
             abort(404)
         r = Response(pdf.qr_png(login_url(user_id), box_size=12), mimetype="image/png")
@@ -227,7 +238,7 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     @app.post("/__checkin/helfer/anwesend/<int:user_id>")
     @helper_required
     def helper_present(user_id: int):
-        os_client.set_present(cfg.meeting_id, user_id, request.form.get("present") == "1")
+        os_client.set_present(cur().meeting_id, user_id, request.form.get("present") == "1")
         return redirect(url_for("helper_index") + f"#u{user_id}")
 
     @app.route("/__checkin/helfer/neu", methods=["GET", "POST"])
@@ -238,15 +249,15 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         if request.method == "POST":
             first, last = form.get("first_name", "").strip(), form.get("last_name", "").strip()
             school = form.get("school", "").strip()
-            group = cfg.group_guests if form.get("group") == "gast" else cfg.group_delegates
+            group = cur().group_guests if form.get("group") == "gast" else cur().group_delegates
             if not first or not last:
                 error = "Bitte Vor- und Nachnamen eintragen."
             else:
-                uid = os_client.create_participant(cfg.meeting_id, first, last, group, school)
+                uid = os_client.create_participant(cur().meeting_id, first, last, group, school)
                 log.info("Nachmeldung angelegt: user %s", uid)
                 return redirect(url_for("helper_qr", user_id=uid, neu=1))
         try:
-            schools = os_client.structure_level_names(cfg.meeting_id)
+            schools = os_client.structure_level_names(cur().meeting_id)
         except OpenSlidesError as e:  # suggestions are a convenience only
             log.warning("Schulliste nicht geladen: %s", e)
             schools = []
@@ -258,19 +269,19 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         ids = {int(i) for i in request.args.get("ids", "").split(",") if i.isdigit()}
         people = [
             p
-            for p in os_client.participants(cfg.meeting_id)
+            for p in os_client.participants(cur().meeting_id)
             if may_qr_login(p) and (not ids or p.user_id in ids)
         ]
         data = pdf.render(
             ((p, role(p), login_url(p.user_id)) for p in people),
-            os_client.meeting_name(cfg.meeting_id),
+            os_client.meeting_name(cur().meeting_id),
         )
         name = "mandate.pdf" if len(people) != 1 else f"mandat-{people[0].user_id}.pdf"
         r = send_file(io.BytesIO(data), mimetype="application/pdf", download_name=name)
         r.headers["Cache-Control"] = "no-store"
         return r
 
-    einrichtung.register(app, os_client, cfg.admin_password)
+    einrichtung.register(app, os_client, cfg.admin_password, active_path=active_path, current=cur)
 
     @app.get("/__checkin/health")
     def health():
