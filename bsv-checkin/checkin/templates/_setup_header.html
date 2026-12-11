@@ -1,0 +1,10 @@
+<header>
+  <h1>Veranstaltung einrichten</h1>
+  <a href="{{ url_for('setup_index') }}">Übersicht</a>
+  <a href="{{ url_for('setup_new') }}">+ Neue BDK</a>
+  <a href="{{ url_for('helper_index') }}">Einlass</a>
+  <form method="post" action="{{ url_for('setup_logout') }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn small" type="submit">Abmelden</button>
+  </form>
+</header>

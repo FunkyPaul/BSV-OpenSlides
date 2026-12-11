@@ -25,7 +25,7 @@ from flask import (
     url_for,
 )
 
-from . import pdf
+from . import einrichtung, pdf
 from .openslides import OpenSlidesClient, OpenSlidesError, Participant
 from .tokens import check_token, login_path
 
@@ -45,6 +45,7 @@ class Config:
     checkin_secret: str
     helper_password: str
     flask_secret: str
+    admin_password: str = ""  # optional: Bereich „Veranstaltung einrichten“
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -66,6 +67,7 @@ class Config:
             checkin_secret=need("CHECKIN_SECRET"),
             helper_password=need("HELPER_PASSWORD"),
             flask_secret=need("FLASK_SECRET_KEY"),
+            admin_password=os.environ.get("ADMIN_PASSWORD", "").strip(),
         )
 
 
@@ -118,7 +120,11 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
 
     @app.context_processor
     def inject():
-        return {"csrf": session.get("csrf", ""), "meeting_id": cfg.meeting_id}
+        return {
+            "csrf": session.get("csrf", ""),
+            "meeting_id": cfg.meeting_id,
+            "is_admin": bool(session.get("admin")),
+        }
 
     @app.errorhandler(OpenSlidesError)
     def os_error(e: OpenSlidesError):
@@ -258,6 +264,8 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         r = send_file(io.BytesIO(data), mimetype="application/pdf", download_name=name)
         r.headers["Cache-Control"] = "no-store"
         return r
+
+    einrichtung.register(app, os_client, cfg.admin_password)
 
     @app.get("/__checkin/health")
     def health():

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Tagesordnung · {{ meeting.name }}{% endblock %}
+{% block header %}{% include "_setup_header.html" %}{% endblock %}
+{% block body %}
+<h2>Tagesordnung · {{ meeting.name }}</h2>
+{% if created %}<p class="ok">{{ created }} Tagesordnungspunkt(e) angelegt.</p>{% endif %}
+<h3>Aktuell <span class="muted">({{ current|length }})</span></h3>
+{% if current %}
+<table>
+  {% for it in current %}
+  <tr><td style="padding-left:{{ 0.5 + it.level * 1.5 }}rem">{{ it.number }} {{ it.title or "(ohne Titel)" }}
+    {% if it.kind == "motion" %}<span class="muted">· Antrag</span>{% endif %}
+    {% if it.minutes %}<span class="muted">· {{ it.minutes }} min</span>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% else %}<p class="muted">Noch keine Tagesordnung.</p>{% endif %}
+
+<h3>Punkte hinzufügen</h3>
+<p class="muted">Eine Zeile pro Punkt. Mit Leerzeichen eingerückt oder mit „-“ davor = Unterpunkt zum Punkt darüber.
+Dauer optional am Ende: „| 15“ (Minuten). Neue Punkte kommen hinter die bestehenden.</p>
+<p class="muted">Vorlage laden aus:
+  {% for m in meetings if m.id != meeting.id %}
+    <a href="{{ url_for('setup_agenda', meeting_id=meeting.id, von=m.id) }}">{{ m.name }}</a>{% if not loop.last %} · {% endif %}
+  {% endfor %}
+  <br>(nur Themen, keine Anträge)</p>
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <textarea name="text" rows="14" style="width:100%;font:inherit;font-size:1rem;padding:.6rem;border:1px solid var(--line);border-radius:8px"
+    placeholder="Begrüßung und Formalia | 10&#10;Grußwort&#10;Wahlen&#10;  Wahl Bezirksschülersprecher*in&#10;  Wahl Vorstand&#10;Antragsberatung&#10;Verabschiedung">{{ text }}</textarea>
+  {% if preview and lines %}
+    <div class="card" style="margin:.8rem 0">
+      <strong>Vorschau</strong>
+      <ol style="margin:.4rem 0">
+      {% for l in lines %}
+        {% if l.level == 0 %}<li>{{ l.title }}{% if l.minutes %} <span class="muted">({{ l.minutes }} min)</span>{% endif %}</li>
+        {% else %}<div style="margin-left:1.5rem">↳ {{ l.title }}{% if l.minutes %} <span class="muted">({{ l.minutes }} min)</span>{% endif %}</div>{% endif %}
+      {% endfor %}
+      </ol>
+      <label style="font-weight:400"><input type="checkbox" name="nummern" value="1" checked style="width:auto"> Danach Nummerierung neu vergeben</label>
+      <p><button class="btn primary" name="go" value="anlegen" type="submit">{{ lines|length }} Punkt(e) anlegen</button></p>
+    </div>
+  {% endif %}
+  <p><button class="btn" name="go" value="vorschau" type="submit">Vorschau</button></p>
+</form>
+{% endblock %}
