@@ -51,6 +51,13 @@ class OpenSlidesClient:
     _token_time: float = field(default=0.0, repr=False)
 
     # ------------------------------------------------------------------ auth
+    def __post_init__(self) -> None:
+        if not self.verify_tls:
+            # internal OpenSlides proxy uses a self-signed cert; don't spam the journal
+            import urllib3
+
+            urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
     def _new_session(self) -> requests.Session:
         s = requests.Session()
         s.verify = self.verify_tls
@@ -121,9 +128,11 @@ class OpenSlidesClient:
         return self.get([f"meeting/{meeting_id}/name"]).get(f"meeting/{meeting_id}/name", "")
 
     def participants(self, meeting_id: int) -> list[Participant]:
-        mu_ids = self.get([f"meeting/{meeting_id}/meeting_user_ids"]).get(
-            f"meeting/{meeting_id}/meeting_user_ids"
-        ) or []
+        meeting = self.get(
+            [f"meeting/{meeting_id}/meeting_user_ids", f"meeting/{meeting_id}/admin_group_id"]
+        )
+        mu_ids = meeting.get(f"meeting/{meeting_id}/meeting_user_ids") or []
+        admin_group = meeting.get(f"meeting/{meeting_id}/admin_group_id")
         mu_fields = ["user_id", "group_ids", "structure_level_ids"]
         mu = self.get([f"meeting_user/{i}/{f}" for i in mu_ids for f in mu_fields])
         user_ids = [mu.get(f"meeting_user/{i}/user_id") for i in mu_ids]
@@ -157,7 +166,8 @@ class OpenSlidesClient:
                     group_ids=mu.get(f"meeting_user/{i}/group_ids") or [],
                     present=meeting_id
                     in (users.get(f"user/{uid}/is_present_in_meeting_ids") or []),
-                    is_admin=bool(users.get(f"user/{uid}/organization_management_level")),
+                    is_admin=bool(users.get(f"user/{uid}/organization_management_level"))
+                    or admin_group in (mu.get(f"meeting_user/{i}/group_ids") or []),
                 )
             )
         result.sort(key=lambda p: (p.school.lower() or "~", p.last_name.lower(), p.first_name.lower()))

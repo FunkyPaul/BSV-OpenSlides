@@ -76,6 +76,9 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     )
 
     app = Flask(__name__)
+    from werkzeug.middleware.proxy_fix import ProxyFix
+
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)  # behind nginx
     app.secret_key = cfg.flask_secret
     app.config.update(
         SESSION_COOKIE_NAME="bsv_checkin",
