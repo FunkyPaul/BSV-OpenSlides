@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Neue BDK{% endblock %}
+{% block header %}{% include "_setup_header.html" %}{% endblock %}
+{% block body %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <h2>Neue BDK anlegen</h2>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="nr">Nummer</label>
+    <input id="nr" name="nummer" type="number" min="1" value="{{ form.get('nummer', next_n) }}" required>
+    <p class="muted">Name wird „<span id="nm">{{ form.get('nummer', next_n) }}</span>. BDK“.</p>
+    <label for="dt">Datum</label>
+    <input id="dt" name="datum" type="date" value="{{ form.get('datum','') }}" required>
+    <label for="ort">Ort (optional)</label>
+    <input id="ort" name="ort" value="{{ form.get('ort','') }}" autocomplete="off">
+    <label for="gr">Gremium</label>
+    <select id="gr" name="gremium">
+      {% for c in committees %}<option value="{{ c.id }}" {% if (form.get('gremium')|int(0) or default_c) == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <p><button class="btn primary" type="submit">Anlegen und Vorlage prüfen</button></p>
+  </form>
+</div>
+<script>
+  document.getElementById('nr').addEventListener('input', e => document.getElementById('nm').textContent = e.target.value);
+</script>
+{% endblock %}

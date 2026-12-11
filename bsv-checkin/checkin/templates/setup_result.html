@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ergebnis · {{ meeting.name }}{% endblock %}
+{% block header %}{% include "_setup_header.html" %}{% endblock %}
+{% block body %}
+<h2>{{ meeting.name }} – Ergebnis</h2>
+{% set errors = results|selectattr(1)|list %}
+<p>{{ results|length - errors|length }} von {{ results|length }} Änderungen erledigt.</p>
+{% for s, err in results %}
+  <div style="margin:.25rem 0">{% if err %}<span class="err" style="display:inline-block">✗ {{ s.text }} – {{ err }}</span>{% else %}<span class="ok">✓</span> {{ s.text }}{% endif %}</div>
+{% endfor %}
+{% if rest %}
+  <p class="muted">Noch offen (nicht ausgewählt oder fehlgeschlagen): {{ rest|length }} Punkt(e).
+    <a href="{{ url_for('setup_plan', meeting_id=meeting.id) }}">Erneut prüfen</a></p>
+{% else %}
+  <p class="ok">Die Veranstaltung entspricht jetzt der Vorlage.</p>
+{% endif %}
+<p><a class="btn primary" href="{{ url_for('setup_agenda', meeting_id=meeting.id) }}">Weiter zur Tagesordnung</a>
+   <a class="btn" href="{{ url_for('setup_index') }}">Zur Übersicht</a></p>
+{% include "_setup_ids.html" %}
+{% endblock %}

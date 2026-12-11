@@ -1,0 +1,15 @@
+[Unit]
+Description=BSV Check-in (QR-Login, Druck, Einlass) fuer OpenSlides
+After=network.target docker.service
+
+[Service]
+WorkingDirectory=/opt/bsv-checkin
+EnvironmentFile=/opt/bsv-checkin/config.env
+ExecStart=/opt/bsv-checkin/venv/bin/gunicorn --no-control-socket -w 2 -b 127.0.0.1:5002 wsgi:app
+Restart=on-failure
+User=www-data
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

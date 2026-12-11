@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block header %}{% include "_header.html" %}{% endblock %}
+{% block body %}
+<div class="card" style="text-align:center">
+  {% if new %}<p class="ok">Account angelegt.</p>{% endif %}
+  <h2 style="margin-bottom:.2rem">{{ p.name }}</h2>
+  <p class="muted" style="margin-top:0">{{ role }}{% if p.school %} · {{ p.school }}{% endif %}</p>
+  <img src="{{ url_for('helper_qr_png', user_id=p.user_id) }}" alt="Login-QR-Code"
+       style="width:min(80vw,420px);height:auto;image-rendering:pixelated">
+  <p><strong>Mit dem Handy oder iPad scannen</strong> – danach ist man automatisch in OpenSlides angemeldet und als anwesend eingetragen.</p>
+  <p>
+    <a class="btn primary" href="{{ url_for('helper_index') }}">Fertig</a>
+    <a class="btn" href="{{ url_for('helper_print_all', ids=p.user_id) }}">Mandat + Namensschild drucken</a>
+  </p>
+</div>
+{% endblock %}

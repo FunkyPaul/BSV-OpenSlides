@@ -1,0 +1,345 @@
+{
+ "_info": "Vorlage für BDK-Veranstaltungen der BSV Herford. Gruppen-Rechte und Einstellungen übernommen aus der 22. BDK (Stand 11.12.2026), Schulen und Regionsfarben aus 'Anmeldungen 22.BDK.xlsx'.",
+ "gruppen": [
+  {
+   "name": "Standard",
+   "rolle": "default",
+   "permissions": [
+    "agenda_item.can_see",
+    "assignment.can_nominate_self",
+    "list_of_speakers.can_be_speaker",
+    "list_of_speakers.can_see",
+    "mediafile.can_see",
+    "meeting.can_see_autopilot",
+    "meeting.can_see_frontpage",
+    "motion.can_create",
+    "motion.can_create_amendments",
+    "projector.can_see"
+   ]
+  },
+  {
+   "name": "Admin",
+   "rolle": "admin",
+   "permissions": []
+  },
+  {
+   "name": "Delegierte",
+   "permissions": [
+    "agenda_item.can_see",
+    "assignment.can_nominate_self",
+    "list_of_speakers.can_be_speaker",
+    "list_of_speakers.can_see",
+    "mediafile.can_see",
+    "meeting.can_see_autopilot",
+    "meeting.can_see_frontpage",
+    "motion.can_create",
+    "motion.can_create_amendments",
+    "projector.can_see"
+   ]
+  },
+  {
+   "name": "Vorstand",
+   "permissions": [
+    "agenda_item.can_manage",
+    "assignment.can_manage",
+    "assignment.can_manage_polls",
+    "assignment.can_nominate_self",
+    "chat.can_manage",
+    "list_of_speakers.can_be_speaker",
+    "list_of_speakers.can_manage",
+    "list_of_speakers.can_manage_moderator_notes",
+    "mediafile.can_manage",
+    "meeting.can_manage_settings",
+    "meeting.can_see_autopilot",
+    "meeting.can_see_frontpage",
+    "meeting.can_see_history",
+    "motion.can_manage",
+    "motion.can_manage_polls",
+    "motion.can_see_origin",
+    "motion.can_support",
+    "poll.can_manage",
+    "projector.can_manage",
+    "tag.can_manage",
+    "user.can_edit_own_delegation",
+    "user.can_manage"
+   ]
+  },
+  {
+   "name": "Gäste",
+   "permissions": [
+    "agenda_item.can_see",
+    "assignment.can_nominate_self",
+    "list_of_speakers.can_be_speaker",
+    "list_of_speakers.can_see",
+    "mediafile.can_see",
+    "meeting.can_see_autopilot",
+    "meeting.can_see_frontpage",
+    "motion.can_see",
+    "projector.can_see"
+   ]
+  }
+ ],
+ "gliederungsebenen": [
+  {
+   "name": "Gymnasium am Markt",
+   "color": "#0070c0",
+   "region": "Bünde",
+   "aliases": []
+  },
+  {
+   "name": "Freiherr vom Stein Gymnasium",
+   "color": "#0070c0",
+   "region": "Bünde",
+   "aliases": []
+  },
+  {
+   "name": "Erich Kästner Gesamtschulenverband",
+   "color": "#0070c0",
+   "region": "Bünde",
+   "aliases": []
+  },
+  {
+   "name": "Forscherhaus Gesamtschule",
+   "color": "#0070c0",
+   "region": "Bünde",
+   "aliases": [
+    "Forscherhaus Sekundarschule"
+   ]
+  },
+  {
+   "name": "Realschule Bünde Nord",
+   "color": "#0070c0",
+   "region": "Bünde",
+   "aliases": []
+  },
+  {
+   "name": "Realschule Bünde Mitte",
+   "color": "#0070c0",
+   "region": "Bünde",
+   "aliases": []
+  },
+  {
+   "name": "Widukind Gymnasium",
+   "color": "#00b0f0",
+   "region": "Enger",
+   "aliases": [
+    "Widukind Gymnasium Enger"
+   ]
+  },
+  {
+   "name": "Realschule Enger",
+   "color": "#00b0f0",
+   "region": "Enger",
+   "aliases": []
+  },
+  {
+   "name": "Olof-Palme Gesamtschule",
+   "color": "#f2aa84",
+   "region": "Hiddenhausen",
+   "aliases": []
+  },
+  {
+   "name": "Gesamtschule Rödinghausen",
+   "color": "#4ea72e",
+   "region": "Rödinghausen",
+   "aliases": []
+  },
+  {
+   "name": "Regenbogen Gesamtschule",
+   "color": "#c3c9cf",
+   "region": "Spenge",
+   "aliases": []
+  },
+  {
+   "name": "Weser Gymnasium",
+   "color": "#c680be",
+   "region": "Vlotho",
+   "aliases": []
+  },
+  {
+   "name": "Weser Sekundarschule",
+   "color": "#c680be",
+   "region": "Vlotho",
+   "aliases": []
+  },
+  {
+   "name": "Städtisches Gymnasium Löhne",
+   "color": "#e97132",
+   "region": "Löhne",
+   "aliases": []
+  },
+  {
+   "name": "Bertolt Brecht Gesamtschule",
+   "color": "#e97132",
+   "region": "Löhne",
+   "aliases": [
+    "Bertold Brecht Gesamtschule"
+   ]
+  },
+  {
+   "name": "Städtische Realschule Löhne",
+   "color": "#e97132",
+   "region": "Löhne",
+   "aliases": []
+  },
+  {
+   "name": "Goethe Realschule",
+   "color": "#e97132",
+   "region": "Löhne",
+   "aliases": []
+  },
+  {
+   "name": "Ernst Barlach Realschule",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": []
+  },
+  {
+   "name": "Otto-Hahn Realschule",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": []
+  },
+  {
+   "name": "Geschwister Scholl Realschule",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": []
+  },
+  {
+   "name": "Gesamtschule Friedenstal",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": []
+  },
+  {
+   "name": "Friedrichsgymnasium",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": []
+  },
+  {
+   "name": "Königen Mathilde Gymnasium",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": [
+    "Königin Mathilde Gymnasium",
+    "Königin-Mathilde-Gymnasium"
+   ]
+  },
+  {
+   "name": "Ravensberger Gymnasium",
+   "color": "#ffff00",
+   "region": "Herford",
+   "aliases": []
+  },
+  {
+   "name": "Eikhofschule Hiddenhausen",
+   "color": "#7f7f7f",
+   "region": "Förderschule",
+   "aliases": []
+  },
+  {
+   "name": "Erich-Gutenberg Berufskolleg",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Friedrich-List Berufskolleg",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "August Griese Berufskolleg",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Wilhelm Normann Berufskolleg",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Anna Siemsen Berufskolleg",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Elisabeth von der Pfalz Berufskolleg",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Berufskolleg am Wilhelmsplatz",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Berufskolleg der Arbeiterwohlfahrt",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Berufskolleg der Landwirtschaftskammer",
+   "color": "#b8dcab",
+   "region": "Berufskolleg",
+   "aliases": []
+  },
+  {
+   "name": "Bezirkssekretariat",
+   "color": "#ffbb00",
+   "region": "BSV",
+   "aliases": []
+  }
+ ],
+ "einstellungen": {
+  "assignment_poll_ballot_paper_selection": "NUMBER_OF_DELEGATES",
+  "enable_anonymous": false,
+  "list_of_speakers_enable_pro_contra_speech": true,
+  "list_of_speakers_initially_closed": true,
+  "motions_enable_reason_on_projector": true,
+  "motions_show_sequential_number": false,
+  "users_allow_self_set_present": true,
+  "users_pdf_welcometitle": "Zugänge zu OpenSlides",
+  "users_pdf_welcometext": "Dies sind eure Anmeldedaten für OpenSlides, bitte bei dem Benutzernamen alles klein schreiben bei der Anmeldung."
+ },
+ "einstellungen_mit_nummer": {
+  "motions_preamble": "Die {n}. BDK möge beschließen:",
+  "welcome_title": "{n}. BDK",
+  "welcome_text": "<p>Willkommen bei der {n}. BDK der BSV Kreis Herford</p>"
+ },
+ "vorstand_titel": [
+  "BeVoMi",
+  "BeSek",
+  "BSSP",
+  "Stellv. BSSP",
+  "Koop. BeVoMi",
+  "STSP",
+  "LaDel"
+ ],
+ "vorstand_gruppe": "Vorstand",
+ "feste_accounts": [
+  {
+   "namen": [
+    "anmeldung",
+    "Anmeldung"
+   ],
+   "gruppe": "Admin"
+  },
+  {
+   "namen": [
+    "BSV-Vorstand",
+    "Vorstand"
+   ],
+   "gruppe": "Vorstand"
+  }
+ ]
+}

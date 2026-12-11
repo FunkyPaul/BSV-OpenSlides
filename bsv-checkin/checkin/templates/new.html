@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block header %}{% include "_header.html" %}{% endblock %}
+{% block body %}
+<div class="card" style="max-width:520px;margin:0 auto">
+  <h2>Nachmeldung</h2>
+  {% if error %}<p class="err">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="fn">Vorname</label>
+    <input id="fn" name="first_name" value="{{ form.get('first_name','') }}" required autofocus autocomplete="off">
+    <label for="ln">Nachname</label>
+    <input id="ln" name="last_name" value="{{ form.get('last_name','') }}" required autocomplete="off">
+    <label for="sc">Schule</label>
+    <input id="sc" name="school" value="{{ form.get('school','') }}" autocomplete="off">
+    <label for="gr">Funktion</label>
+    <select id="gr" name="group">
+      <option value="delegiert">Delegierte*r (stimmberechtigt)</option>
+      <option value="gast" {% if form.get('group') == 'gast' %}selected{% endif %}>Gast</option>
+    </select>
+    <p><button class="btn primary" type="submit">Anlegen und QR-Code zeigen</button></p>
+  </form>
+</div>
+{% endblock %}

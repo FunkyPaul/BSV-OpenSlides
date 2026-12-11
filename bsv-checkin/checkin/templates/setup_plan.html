@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Vorlage · {{ meeting.name }}{% endblock %}
+{% block header %}{% include "_setup_header.html" %}{% endblock %}
+{% block body %}
+<h2>{{ meeting.name }} <span class="muted">(ID {{ meeting.id }})</span></h2>
+{% if number is none %}<p class="muted">Im Namen steht keine BDK-Nummer (z.&nbsp;B. „23. BDK“) – Antragseinleitung und Begrüßung werden deshalb nicht angepasst.</p>{% endif %}
+{% if new %}<p class="ok">Veranstaltung angelegt. Jetzt noch die Vorlage anwenden:</p>{% endif %}
+{% if not steps %}
+  <p class="ok">Alles passt – die Veranstaltung entspricht der Vorlage.</p>
+{% else %}
+<form method="post">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <p>Diese Änderungen würden gemacht. Abhaken, was nicht passieren soll. Gelöscht wird nur, was du ausdrücklich anhakst.</p>
+  {% for sec, items in sections if items %}
+    <h3>{{ sec }} <span class="muted">({{ items|length }})</span></h3>
+    {% for s in items %}
+      <label style="font-weight:400;display:flex;gap:.5rem;align-items:flex-start;margin:.35rem 0">
+        <input type="checkbox" name="step" value="{{ s.key }}" style="width:auto;margin-top:.2rem" {% if s.default %}checked{% endif %}>
+        <span>{{ s.text }}</span>
+      </label>
+    {% endfor %}
+  {% endfor %}
+  <p><button class="btn primary" type="submit">Ausgewählte Änderungen ausführen</button></p>
+</form>
+{% endif %}
+<p><a class="btn" href="{{ url_for('setup_agenda', meeting_id=meeting.id) }}">Tagesordnung bearbeiten</a></p>
+{% include "_setup_ids.html" %}
+{% endblock %}
