@@ -11,7 +11,7 @@
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin:0; background:var(--bg); color:#1d1d1d; }
   header { background:var(--c); color:#fff; padding:.8rem 1rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
   header h1 { font-size:1.1rem; margin:0; flex:1; }
-  header a, header button { color:#fff; }
+  header a, header .btn { color:#fff; }
   main { max-width:900px; margin:0 auto; padding:1rem; }
   .btn { display:inline-block; padding:.6rem 1rem; border-radius:8px; border:1px solid var(--c); background:#fff; color:var(--c); text-decoration:none; font-size:1rem; cursor:pointer; }
   .btn.primary { background:var(--c); color:#fff; }
@@ -25,6 +25,14 @@
   .err { background:#fdecea; color:#8a1c12; padding:.6rem .8rem; border-radius:8px; }
   .actions { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:flex-end; }
   form.inline { display:inline; }
+  .btn { white-space:nowrap; }
+  .narrow { display:none; }
+  @media (max-width: 640px) {
+    .wide { display:none; }
+    .narrow { display:inline; }
+    main { padding:.6rem; }
+    td, th { padding:.5rem .3rem; }
+  }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1.2rem; }
 </style>
 </head>
