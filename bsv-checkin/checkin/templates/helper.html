@@ -2,7 +2,7 @@
 {% block header %}{% include "_header.html" %}{% endblock %}
 {% block body %}
 <p><strong>{{ present_count }}</strong> von {{ people|length }} anwesend.
-  <a class="btn small" href="{{ url_for('helper_print_all') }}">Alle Mandate + Namensschilder (PDF)</a></p>
+  <a class="btn small" href="{{ url_for('helper_print_all') }}" target="_blank" rel="noopener">Alle Mandate + Namensschilder (PDF)</a></p>
 <input id="q" type="search" placeholder="Name oder Schule suchen …" autofocus>
 <table id="list">
   <thead><tr><th>Name</th><th class="wide">Schule</th><th>Status</th><th></th></tr></thead>
@@ -14,7 +14,7 @@
       <td>{% if p.present %}<span class="ok">anwesend</span>{% else %}<span class="muted">nicht da</span>{% endif %}</td>
       <td><div class="actions">
         <a class="btn small primary" href="{{ url_for('helper_qr', user_id=p.user_id) }}">QR zeigen</a>
-        <a class="btn small" href="{{ url_for('helper_print_all', ids=p.user_id) }}">Drucken</a>
+        <a class="btn small" href="{{ url_for('helper_print_all', ids=p.user_id) }}" target="_blank" rel="noopener">Drucken</a>
         <form method="post" action="{{ url_for('helper_present', user_id=p.user_id) }}" class="inline">
           <input type="hidden" name="csrf" value="{{ csrf }}">
           <input type="hidden" name="present" value="{{ '0' if p.present else '1' }}">
