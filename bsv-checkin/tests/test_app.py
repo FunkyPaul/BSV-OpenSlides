@@ -213,3 +213,37 @@ def test_print_links_open_new_tab(env):
         html = c.get(path).get_data(as_text=True)
         links = re.findall(r'<a [^>]*druck\.pdf[^>]*>', html)
         assert links and all('target="_blank"' in a for a in links)
+
+
+@pytest.mark.parametrize(
+    "first,last,expected",
+    [
+        ("Lena", "Muster", "l.muster"),
+        ("Jörg Peter", "Müller", "j.mueller"),
+        ("Ömer", "Yılmaz", "o.yilmaz"),
+        ("Kai", "Meyer-Lüdenscheid", "k.meyer-luedenscheid"),
+        ("Anna", "von der Pfalz", "a.von.der.pfalz"),
+        ("Zoë", "Straße", "z.strasse"),
+    ],
+)
+def test_base_username(first, last, expected):
+    from checkin.openslides import base_username
+
+    assert base_username(first, last) == expected
+
+
+def test_create_participant_username_collisions():
+    from checkin.openslides import OpenSlidesClient
+
+    taken = {"l.muster", "l.muster2"}
+    sent = []
+
+    class C(OpenSlidesClient):
+        def action(self, name, data):
+            sent.append(data[0]["username"])
+            if data[0]["username"] in taken:
+                raise OpenSlidesError(f"user/1: User with username {data[0]['username']} already exists.")
+            return [{"id": 42}]
+
+    assert C("https://x", "a", "b").create_participant(3, "Lena", "Muster", 17) == 42
+    assert sent == ["l.muster", "l.muster2", "l.muster3"]

@@ -6,8 +6,10 @@ unmodified and can be updated as usual.
 
 from __future__ import annotations
 
+import re
 import secrets
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -20,6 +22,28 @@ TOKEN_MAX_AGE = 240  # access tokens live 10 min; re-login well before that
 
 class OpenSlidesError(Exception):
     pass
+
+
+_TRANSLIT = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "ı": "i", "ø": "o", "æ": "ae", "ł": "l"})
+
+
+def _ascii(text: str) -> str:
+    text = text.lower().translate(_TRANSLIT)
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
+def base_username(first_name: str, last_name: str) -> str:
+    """BSV scheme like the website form: v.nachname (lower case).
+
+    Umlauts are transliterated (ä->ae ...), spaces in the last name become
+    dots, everything except a-z 0-9 . _ - is dropped.
+    """
+    first = _ascii(first_name.strip())
+    last = _ascii(last_name.strip())
+    initial = next((ch for ch in first if ch.isalnum()), "")
+    name = f"{initial}.{last}" if initial else last
+    name = re.sub(r"\s+", ".", name)
+    return re.sub(r"[^a-z0-9._-]", "", name) or "teilnehmer"
 
 
 @dataclass
@@ -213,8 +237,18 @@ class OpenSlidesClient:
         }
         if school.strip():
             data["structure_level_ids"] = [self.structure_level_id(meeting_id, school)]
-        res = self.action("user.create", [data])
-        return res[0]["id"]
+        base = base_username(first_name, last_name)
+        # collisions get a number appended, like the website form: v.name2, v.name3 ...
+        for n in [""] + [str(i) for i in range(2, 100)]:
+            data["username"] = f"{base}{n}"
+            try:
+                res = self.action("user.create", [data])
+            except OpenSlidesError as e:
+                if "already exists" in str(e):
+                    continue
+                raise
+            return res[0]["id"]
+        raise OpenSlidesError(f"Kein freier Benutzername für {base}")
 
     def set_present(self, meeting_id: int, user_id: int, present: bool = True) -> None:
         self.action(
