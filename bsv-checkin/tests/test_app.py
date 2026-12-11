@@ -204,3 +204,12 @@ def test_structure_level_names_sorted_unique():
             return {k: data[k] for k in keys if k in data}
 
     assert C("https://x", "a", "b").structure_level_names(3) == ["Gymnasium A", "realschule B"]
+
+
+def test_print_links_open_new_tab(env):
+    c, _ = env
+    helper_login(c)
+    for path in ["/__checkin/helfer", "/__checkin/helfer/qr/5"]:
+        html = c.get(path).get_data(as_text=True)
+        links = re.findall(r'<a [^>]*druck\.pdf[^>]*>', html)
+        assert links and all('target="_blank"' in a for a in links)
