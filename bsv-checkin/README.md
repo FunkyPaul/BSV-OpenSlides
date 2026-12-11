@@ -1,0 +1,49 @@
+# BSV Check-in für OpenSlides
+
+Kleiner Zusatzdienst für die BDK der BSV Herford. Er läuft neben einem
+**unveränderten** OpenSlides 4 und nutzt nur dessen offizielle API.
+
+- **QR-Login:** Jede*r Delegierte bekommt einen persönlichen QR-Code. Scannen
+  mit Handy/iPad → automatisch in OpenSlides eingeloggt, direkt in der BDK und
+  als anwesend markiert. Kein Benutzername, kein Passwort, keine E-Mail nötig.
+- **Druckpaket:** `/checkin/helfer/druck.pdf` erzeugt pro Person eine A4-Seite
+  mit Mandat (inkl. QR-Code) und Namensschild (90 × 55 mm zum Ausschneiden),
+  sortiert nach Schule.
+- **Einlass-Seite für Helfer:** `/checkin/helfer` – Liste mit Suche,
+  „QR zeigen“ (Code am Bildschirm scannen lassen, ohne Drucker),
+  „Drucken“, Anwesenheit umschalten und Nachmeldungen anlegen.
+
+## Sicherheit
+
+- QR-Code = HMAC(`CHECKIN_SECRET`, Meeting + User). Nichts wird gespeichert.
+  `CHECKIN_SECRET` ändern macht alle gedruckten Codes ungültig.
+- QR-Login nur für Mitglieder der Gruppen Delegierte/Gäste der konfigurierten
+  BDK, nie für Admin-Accounts.
+- Beim Scan wird ein neues Zufallspasswort gesetzt, das niemand sieht. Ein
+  vorher von Hand vergebenes Passwort gilt danach nicht mehr.
+- Helfer-Bereich mit eigenem Passwort, CSRF-Schutz, Sitzung 12 h.
+
+## Installation (Server)
+
+```bash
+sudo mkdir -p /opt/bsv-checkin && sudo cp -r checkin deploy wsgi.py requirements.txt /opt/bsv-checkin/
+cd /opt/bsv-checkin
+sudo python3 -m venv venv && sudo venv/bin/pip install -r requirements.txt
+sudo cp deploy/config.env.example config.env && sudo chmod 600 config.env  # ausfüllen
+sudo chown www-data config.env
+sudo cp deploy/bsv-checkin.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now bsv-checkin
+```
+
+Dann `deploy/nginx-location.conf` in den nginx-Serverblock der Domain
+einfügen, `nginx -t` und `systemctl reload nginx`.
+
+Für eine neue BDK nur `MEETING_ID`, `GROUP_DELEGATES`, `GROUP_GUESTS` in
+`config.env` anpassen und den Dienst neu starten.
+
+## Entwicklung
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
+.venv/bin/python -m pytest -q tests
+```

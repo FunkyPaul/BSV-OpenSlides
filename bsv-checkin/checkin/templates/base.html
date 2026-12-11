@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% block title %}BSV Check-in{% endblock %}</title>
+<style>
+  :root { --c:#1b5e20; --bg:#f6f7f6; --line:#d9dcd9; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin:0; background:var(--bg); color:#1d1d1d; }
+  header { background:var(--c); color:#fff; padding:.8rem 1rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:1.1rem; margin:0; flex:1; }
+  header a, header button { color:#fff; }
+  main { max-width:900px; margin:0 auto; padding:1rem; }
+  .btn { display:inline-block; padding:.6rem 1rem; border-radius:8px; border:1px solid var(--c); background:#fff; color:var(--c); text-decoration:none; font-size:1rem; cursor:pointer; }
+  .btn.primary { background:var(--c); color:#fff; }
+  .btn.small { padding:.35rem .6rem; font-size:.9rem; }
+  input, select { font-size:1.05rem; padding:.6rem; border:1px solid var(--line); border-radius:8px; width:100%; }
+  label { display:block; margin:.8rem 0 .3rem; font-weight:600; }
+  table { width:100%; border-collapse:collapse; background:#fff; }
+  td, th { padding:.55rem .5rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+  .muted { color:#666; font-size:.9rem; }
+  .ok { color:var(--c); font-weight:600; }
+  .err { background:#fdecea; color:#8a1c12; padding:.6rem .8rem; border-radius:8px; }
+  .actions { display:flex; gap:.4rem; flex-wrap:wrap; justify-content:flex-end; }
+  form.inline { display:inline; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:1.2rem; }
+</style>
+</head>
+<body>
+{% block header %}{% endblock %}
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>
