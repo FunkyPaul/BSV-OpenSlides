@@ -9,5 +9,8 @@
     <input id="pw" type="password" name="password" autofocus autocomplete="current-password">
     <p><button class="btn primary" type="submit">Anmelden</button></p>
   </form>
+  <p class="muted">{% if admin %}Organisations-Admins{% else %}Account-Admins und höher{% endif %}
+    kommen ohne Passwort hinein, wenn sie in
+    <a href="/">OpenSlides</a> angemeldet sind (Knopf oben rechts).</p>
 </div>
 {% endblock %}

@@ -273,3 +273,62 @@ class OpenSlidesClient:
         if r.status_code != 200 or not cookie:
             raise OpenSlidesError(f"Login für Teilnehmer fehlgeschlagen (HTTP {r.status_code})")
         return cookie
+
+    # ------------------------------------------------------------------ SSO
+    def who_am_i(self, refresh_cookie: str) -> int | None:
+        """User id behind a browser's OpenSlides refreshId cookie, None if not logged in.
+
+        Asks the auth service exactly like the OpenSlides client does on page
+        load. The cookie is only forwarded, never stored.
+        """
+        if not refresh_cookie:
+            return None
+        r = self._new_session().post(
+            self._url("/system/auth/who-am-i"),
+            headers={"Cookie": f"{REFRESH_COOKIE}={refresh_cookie}"},
+            timeout=self.timeout,
+        )
+        token = r.headers.get(AUTH_HEADER, "")
+        if r.status_code != 200 or not token:
+            return None  # anonymous / expired / logged out
+        return _user_id_from_token(token)
+
+    def org_level(self, user_id: int) -> str:
+        """organization_management_level of an active user ('' if none/inactive)."""
+        d = self.get(
+            [f"user/{user_id}/organization_management_level", f"user/{user_id}/is_active"]
+        )
+        if d.get(f"user/{user_id}/is_active") is False:
+            return ""
+        return d.get(f"user/{user_id}/organization_management_level") or ""
+
+    def name_of(self, user_id: int) -> str:
+        keys = [f"user/{user_id}/{f}" for f in ("first_name", "last_name", "username")]
+        d = self.get(keys)
+        full = f"{d.get(keys[0]) or ''} {d.get(keys[1]) or ''}".strip()
+        return full or d.get(keys[2]) or ""
+
+    def raw(self, path: str) -> bytes:
+        """Unauthenticated GET of a static OpenSlides file (e.g. /ngsw.json)."""
+        r = self._new_session().get(self._url(path), timeout=self.timeout)
+        if r.status_code != 200:
+            raise OpenSlidesError(f"{path}: HTTP {r.status_code}")
+        return r.content
+
+
+def _user_id_from_token(token: str) -> int | None:
+    """Read userId from an access token the auth service just handed us.
+
+    The token comes straight from the auth service over our own connection,
+    so the payload is trusted without verifying the signature.
+    """
+    import base64
+    import json
+
+    try:
+        payload = token.split(" ", 1)[-1].split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        uid = json.loads(base64.urlsafe_b64decode(payload)).get("userId")
+    except (IndexError, ValueError):
+        return None
+    return uid if isinstance(uid, int) and uid > 0 else None
