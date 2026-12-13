@@ -26,7 +26,7 @@ from flask import (
     url_for,
 )
 
-from . import einrichtung, pdf
+from . import einrichtung, pdf, sso
 from .active import DEFAULT_PATH as DEFAULT_ACTIVE_PATH, ActiveMeeting, read_active
 from .openslides import OpenSlidesClient, OpenSlidesError, Participant
 from .tokens import check_token, login_path
@@ -129,12 +129,18 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
 
         return wrapped
 
+    # Anmeldung über die OpenSlides-Sitzung (Account-Admins und höher)
+    sso.register(app, os_client)
+
     @app.context_processor
     def inject():
         return {
             "csrf": session.get("csrf", ""),
             "meeting_id": cur().meeting_id,
             "is_admin": bool(session.get("admin")),
+            "sso_name": session.get("sso_name", "") if session.get("sso_user") else "",
+            "sso": bool(session.get("sso_user")),
+            "os_url": cfg.public_url,
         }
 
     @app.errorhandler(OpenSlidesError)
@@ -185,13 +191,15 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     @app.route("/__checkin/helfer/login", methods=["GET", "POST"])
     def helper_login():
         error = None
+        nxt = request.args.get("next", "")
+        if session.get("helper"):  # z. B. schon über OpenSlides angemeldet
+            return redirect(nxt if nxt.startswith("/__checkin/") else url_for("helper_index"))
         if request.method == "POST":
             if secrets.compare_digest(request.form.get("password", ""), cfg.helper_password):
                 session.clear()
                 session.permanent = True
                 session["helper"] = True
                 session["csrf"] = secrets.token_urlsafe(16)
-                nxt = request.args.get("next", "")
                 return redirect(nxt if nxt.startswith("/__checkin/") else url_for("helper_index"))
             time.sleep(1.5)  # slow down guessing
             error = "Falsches Passwort"
@@ -201,8 +209,10 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
     @app.post("/__checkin/helfer/logout")
     @helper_required
     def helper_logout():
+        was_sso = bool(session.get("sso_user"))
         session.clear()
-        return redirect(url_for("helper_login"))
+        # Über OpenSlides angemeldet: zurück dorthin (Abmelden geht in OpenSlides)
+        return redirect(cfg.public_url + "/" if was_sso else url_for("helper_login"))
 
     @app.get("/__checkin/helfer")
     @helper_required

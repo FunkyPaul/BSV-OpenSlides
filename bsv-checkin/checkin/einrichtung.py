@@ -519,9 +519,9 @@ def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_P
     def admin_required(view):
         @wraps(view)
         def wrapped(*args, **kwargs):
-            if not admin_password:
-                abort(404)
-            if not session.get("admin"):
+            if not session.get("admin"):  # Passwort oder Organisations-Admin in OpenSlides
+                if not admin_password:
+                    abort(404)
                 return redirect(url_for("setup_login", next=request.path))
             if request.method == "POST" and request.form.get("csrf") != session.get("csrf"):
                 abort(400)
@@ -533,6 +533,9 @@ def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_P
 
     @app.route("/__checkin/einrichtung/login", methods=["GET", "POST"])
     def setup_login():
+        if session.get("admin"):  # z. B. schon über OpenSlides angemeldet
+            nxt = request.args.get("next", "")
+            return redirect(nxt if nxt.startswith("/__checkin/einrichtung") else url_for("setup_index"))
         if not admin_password:
             abort(404)
         error = None
@@ -553,8 +556,9 @@ def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_P
     @app.post("/__checkin/einrichtung/logout")
     @admin_required
     def setup_logout():
+        was_sso = bool(session.get("sso_user"))
         session.clear()
-        return redirect(url_for("setup_login"))
+        return redirect("/" if was_sso else url_for("setup_login"))
 
     @app.get("/__checkin/einrichtung")
     @admin_required

@@ -38,6 +38,23 @@ Angular-Service-Worker standardmäßig durch. Deshalb liegt der Dienst unter
   „Tagesordnung“: Punkte als Liste eintippen (eingerückt = Unterpunkt, `| 15` = Minuten)
   oder aus einer früheren BDK übernehmen.
 
+## Knöpfe in OpenSlides und Anmeldung ohne Passwort
+
+- In der OpenSlides-Kopfzeile erscheinen Knöpfe (öffnen einen neuen Tab):
+  **Einlass** für Account-Admins und höher, **Einrichtung** für
+  Organisations-Admins und Superadmins.
+- Wer so in OpenSlides angemeldet ist, kommt ohne Passwort hinein. Der Dienst
+  fragt dazu mit dem OpenSlides-Cookie beim Auth-Dienst nach (`who-am-i`) und
+  liest die Organisationsrolle. Abmelden oder Kontowechsel in OpenSlides beendet
+  auch die Check-in-Sitzung; Rollen werden spätestens nach einer Minute neu geprüft.
+- Die Passwörter (`HELPER_PASSWORD`, `ADMIN_PASSWORD`) bleiben als Ersatzweg für alle
+  anderen (z. B. Helfer ohne Admin-Rechte).
+- Technik: nginx hängt per `sub_filter` ein kleines Skript
+  (`/__checkin/os-knoepfe.js`) an die OpenSlides-Seite, siehe
+  `deploy/nginx-openslides-knoepfe.conf`. OpenSlides selbst bleibt unverändert.
+  Weil der Service Worker des Clients die `index.html` per Hash prüft, liefert
+  `/__checkin/ngsw.json` dessen Manifest mit dem passenden Hash aus.
+
 ## Sicherheit
 
 - QR-Code = HMAC(`CHECKIN_SECRET`, Meeting + User). Nichts wird gespeichert.
