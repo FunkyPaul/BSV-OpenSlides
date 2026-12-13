@@ -63,8 +63,10 @@ sudo systemctl daemon-reload && sudo systemctl enable --now bsv-checkin
 Dann `deploy/nginx-location.conf` in den nginx-Serverblock der Domain
 einfügen, `nginx -t` und `systemctl reload nginx`.
 
-Für eine neue BDK nur `MEETING_ID`, `GROUP_DELEGATES`, `GROUP_GUESTS` in
-`config.env` anpassen und den Dienst neu starten.
+Für eine neue BDK auf der Einrichtungsseite „Als aktuelle BDK setzen“ klicken.
+Das schreibt `ACTIVE_MEETING_FILE` (Standard `/var/lib/bsv/aktuelle-bdk.json`),
+das Einlass und Anmelde-Webhook bei jeder Anfrage lesen. `MEETING_ID`,
+`GROUP_DELEGATES` und `GROUP_GUESTS` in `config.env` sind nur der Fallback.
 
 ## Entwicklung
 

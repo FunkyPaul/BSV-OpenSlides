@@ -509,8 +509,11 @@ def create_agenda(client, meeting_id: int, lines: list[AgendaLine], numbering: b
 
 
 # ------------------------------------------------------------- Flask-Teil
-def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_PATH) -> None:
+def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_PATH,
+             active_path: Path | None = None, current=None) -> None:
     from flask import abort, redirect, render_template, request, session, url_for
+
+    from .active import write_active
     from functools import wraps
 
     def admin_required(view):
@@ -556,7 +559,33 @@ def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_P
     @app.get("/__checkin/einrichtung")
     @admin_required
     def setup_index():
-        return render_template("setup_index.html", meetings=list_meetings(os_client))
+        return render_template(
+            "setup_index.html",
+            meetings=list_meetings(os_client),
+            can_activate=active_path is not None,
+            active=current() if current else None,
+            message=request.args.get("msg"),
+            error=request.args.get("err"),
+        )
+
+    @app.post("/__checkin/einrichtung/aktiv/<int:meeting_id>")
+    @admin_required
+    def setup_activate(meeting_id: int):
+        if active_path is None:
+            abort(404)
+        ids = ids_for_config(os_client, meeting_id)
+        if not ids.get("delegierte") or not ids.get("gaeste"):
+            return redirect(url_for("setup_index", err=(
+                f"{ids.get('name') or meeting_id}: Gruppen „Delegierte“ und „Gäste“ fehlen noch. "
+                "Bitte zuerst „Vorlage prüfen“ ausführen.")))
+        try:
+            write_active(active_path, meeting_id, ids["delegierte"], ids["gaeste"], ids.get("name") or "")
+        except OSError as e:
+            app.logger.warning("Aktuelle BDK nicht gespeichert: %s", e)
+            return redirect(url_for("setup_index", err="Konnte die aktuelle BDK nicht speichern (Dateirechte?)."))
+        app.logger.info("Aktuelle BDK gesetzt: meeting %s", meeting_id)
+        return redirect(url_for("setup_index", msg=(
+            f"{ids.get('name')} ist jetzt die aktuelle BDK für Einlass und Website-Anmeldung.")))
 
     @app.route("/__checkin/einrichtung/vorlage/<int:meeting_id>", methods=["GET", "POST"])
     @admin_required

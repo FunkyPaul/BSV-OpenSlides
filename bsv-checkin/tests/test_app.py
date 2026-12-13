@@ -44,6 +44,9 @@ class FakeOS:
     def set_present(self, meeting_id, user_id, present=True):
         self.present.append((user_id, present))
 
+    def structure_level_names(self, meeting_id):
+        return ["Gymnasium A", "Realschule B"]
+
     def create_participant(self, meeting_id, first, last, group, school=""):
         uid = 100 + len(self.created)
         self.created.append((first, last, group, school))
@@ -177,3 +180,70 @@ def test_participants_marks_meeting_admins():
     people = {p.user_id: p for p in C("https://x", "a", "b").participants(3)}
     assert people[1].is_admin and not people[5].is_admin
     assert people[5].school == "GS A" and people[5].present
+
+
+def test_new_form_suggests_existing_schools(env):
+    c, _ = env
+    helper_login(c)
+    html = c.get("/__checkin/helfer/neu").get_data(as_text=True)
+    assert 'list="schulen"' in html
+    assert '<option value="Gymnasium A">' in html and '<option value="Realschule B">' in html
+
+
+def test_structure_level_names_sorted_unique():
+    from checkin.openslides import OpenSlidesClient
+
+    data = {
+        "meeting/3/structure_level_ids": [1, 2, 3],
+        "structure_level/1/name": "realschule B", "structure_level/2/name": "Gymnasium A",
+        "structure_level/3/name": "Gymnasium A",
+    }
+
+    class C(OpenSlidesClient):
+        def get(self, keys):
+            return {k: data[k] for k in keys if k in data}
+
+    assert C("https://x", "a", "b").structure_level_names(3) == ["Gymnasium A", "realschule B"]
+
+
+def test_print_links_open_new_tab(env):
+    c, _ = env
+    helper_login(c)
+    for path in ["/__checkin/helfer", "/__checkin/helfer/qr/5"]:
+        html = c.get(path).get_data(as_text=True)
+        links = re.findall(r'<a [^>]*druck\.pdf[^>]*>', html)
+        assert links and all('target="_blank"' in a for a in links)
+
+
+@pytest.mark.parametrize(
+    "first,last,expected",
+    [
+        ("Lena", "Muster", "l.muster"),
+        ("Jörg Peter", "Müller", "j.mueller"),
+        ("Ömer", "Yılmaz", "o.yilmaz"),
+        ("Kai", "Meyer-Lüdenscheid", "k.meyer-luedenscheid"),
+        ("Anna", "von der Pfalz", "a.von.der.pfalz"),
+        ("Zoë", "Straße", "z.strasse"),
+    ],
+)
+def test_base_username(first, last, expected):
+    from checkin.openslides import base_username
+
+    assert base_username(first, last) == expected
+
+
+def test_create_participant_username_collisions():
+    from checkin.openslides import OpenSlidesClient
+
+    taken = {"l.muster", "l.muster2"}
+    sent = []
+
+    class C(OpenSlidesClient):
+        def action(self, name, data):
+            sent.append(data[0]["username"])
+            if data[0]["username"] in taken:
+                raise OpenSlidesError(f"user/1: User with username {data[0]['username']} already exists.")
+            return [{"id": 42}]
+
+    assert C("https://x", "a", "b").create_participant(3, "Lena", "Muster", 17) == 42
+    assert sent == ["l.muster", "l.muster2", "l.muster3"]

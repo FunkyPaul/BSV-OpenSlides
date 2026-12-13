@@ -5,17 +5,29 @@
 <p>Hier bringst du eine Veranstaltung auf den BSV-Standard: Gruppen und Rechte, Schulen als
 Gliederungsebenen in Regionsfarben, Einstellungen (z.&nbsp;B. Antragseinleitung „Die N. BDK möge beschließen:“),
 Vorstand anhand der Titel und die festen Accounts. Vor jeder Änderung siehst du eine Vorschau.</p>
+{% if message %}<p class="card ok">{{ message }}</p>{% endif %}
+{% if error %}<p class="err">{{ error }}</p>{% endif %}
+{% if active %}<p>Aktuelle BDK für Einlass{% if can_activate %} und Website-Anmeldung{% endif %}:
+  <strong>{{ active.name or ("Veranstaltung " ~ active.meeting_id) }}</strong>
+  <span class="muted">(ID {{ active.meeting_id }})</span></p>{% endif %}
 <p><a class="btn primary" href="{{ url_for('setup_new') }}">+ Neue BDK anlegen</a></p>
 <table>
   <thead><tr><th>Veranstaltung</th><th class="wide">Gremium</th><th></th></tr></thead>
   <tbody>
   {% for m in meetings %}
     <tr>
-      <td><strong>{{ m.name }}</strong>{% if m.id == meeting_id %} <span class="ok">· Einlass aktiv</span>{% endif %}<br><span class="muted">ID {{ m.id }}</span></td>
+      <td><strong>{{ m.name }}</strong>{% if m.id == meeting_id %} <span class="ok">· aktuelle BDK</span>{% endif %}<br><span class="muted">ID {{ m.id }}</span></td>
       <td class="wide">{{ m.committee }}</td>
       <td><div class="actions">
         <a class="btn small primary" href="{{ url_for('setup_plan', meeting_id=m.id) }}">Vorlage prüfen</a>
         <a class="btn small" href="{{ url_for('setup_agenda', meeting_id=m.id) }}">Tagesordnung</a>
+        {% if can_activate and m.id != meeting_id %}
+        <form method="post" action="{{ url_for('setup_activate', meeting_id=m.id) }}" class="inline"
+              onsubmit='return confirm({{ (m.name ~ " als aktuelle BDK setzen? Einlass und Website-Anmeldung nutzen dann diese Veranstaltung.")|tojson }})'>
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small" type="submit">Als aktuelle BDK setzen</button>
+        </form>
+        {% endif %}
       </div></td>
     </tr>
   {% endfor %}

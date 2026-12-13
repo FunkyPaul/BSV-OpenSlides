@@ -1,6 +1,6 @@
 <div class="card" style="margin:1rem 0">
   <strong>IDs für die Konfiguration ({{ ids.name }})</strong>
-  <p class="muted" style="margin:.3rem 0">Für Einlass (<code>/opt/bsv-checkin/config.env</code>) und Anmelde-Webhook (<code>/opt/openslides-webhook/config.env</code>), wenn dies die nächste BDK wird.</p>
+  <p class="muted" style="margin:.3rem 0">Normalerweise nicht nötig: Auf der Übersicht „Als aktuelle BDK setzen“ stellt Einlass und Website-Anmeldung automatisch um. Die Werte hier sind nur der Fallback in den <code>config.env</code>-Dateien.</p>
   <pre style="white-space:pre-wrap;margin:0">MEETING_ID={{ ids.meeting_id }}
 GROUP_DELEGATES={{ ids.delegierte or "– (fehlt noch)" }}
 GROUP_GUESTS={{ ids.gaeste or "– (fehlt noch)" }}
