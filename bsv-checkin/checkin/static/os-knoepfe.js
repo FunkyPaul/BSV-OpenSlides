@@ -20,14 +20,14 @@
 
     function addStyle() {
         var s = document.createElement('style');
+        // wie die Icon-Knöpfe von OpenSlides (Suche): rund, ohne Rahmen, weißes Symbol
         s.textContent =
-            '.bsv-knoepfe{display:flex;gap:4px;margin-right:4px;align-items:center}' +
-            '.bsv-knopf{display:inline-flex;align-items:center;gap:4px;height:36px;padding:0 10px;' +
-            'border-radius:18px;color:inherit;text-decoration:none;font:500 14px/1 inherit;' +
-            'border:1px solid currentColor;opacity:.9;white-space:nowrap}' +
-            '.bsv-knopf:hover,.bsv-knopf:focus-visible{opacity:1;background:rgba(255,255,255,.15)}' +
-            '.bsv-knopf .material-icons{font-size:20px}' +
-            '@media (max-width:700px){.bsv-knopf .bsv-text{display:none}.bsv-knopf{padding:0 7px}}';
+            '.bsv-knoepfe{display:flex;align-items:center}' +
+            'a.bsv-knopf,a.bsv-knopf:visited{display:inline-flex;align-items:center;justify-content:center;' +
+            'width:40px;height:40px;border-radius:50%;color:#fff !important;text-decoration:none;' +
+            'border:0;background:transparent;transition:background .2s}' +
+            'a.bsv-knopf:hover,a.bsv-knopf:focus-visible{background:rgba(255,255,255,.12);outline:0}' +
+            'a.bsv-knopf .material-icons{font-size:24px;width:24px;height:24px;line-height:24px;color:#fff}';
         document.head.appendChild(s);
     }
 
@@ -63,9 +63,9 @@
             a.href = l.href;
             a.target = '_blank';
             a.rel = 'noopener';
-            a.title = l.label + ' (BSV Check-in) öffnen';
-            a.innerHTML = '<span class="material-icons notranslate" aria-hidden="true">' + l.icon +
-                '</span><span class="bsv-text">' + l.label + '</span>';
+            a.title = l.label;
+            a.setAttribute('aria-label', l.label);
+            a.innerHTML = '<span class="material-icons notranslate" aria-hidden="true">' + l.icon + '</span>';
             box.appendChild(a);
         });
         bar.insertBefore(box, bar.firstChild);
