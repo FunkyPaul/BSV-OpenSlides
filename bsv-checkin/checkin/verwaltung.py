@@ -9,8 +9,9 @@ stellt „Auf initiales zurücksetzen“ das wieder her
 (``user.reset_password_to_default``). Wird ein neues Initialpasswort erzeugt,
 werden alte Links ungültig (der Link enthält einen Fingerabdruck davon).
 
-Accounts mit Organisationsrolle (Account-Admin und höher), inaktive und
-SSO-Accounts bekommen keinen Link.
+Accounts mit Organisationsrolle (Account-Admin und höher) bekommen nur von
+Superadmins (über OpenSlides angemeldet) einen Link. Inaktive und SSO-Accounts
+bekommen nie einen.
 """
 
 from __future__ import annotations
@@ -40,12 +41,24 @@ def register(app, os_client, secret: str, public_url: str, admin_password: str, 
 
         return wrapped
 
+    def is_superadmin() -> bool:
+        return session.get("sso_level") == "superadmin" and bool(session.get("sso_user"))
+
+    def problem(a) -> str:
+        """Why the current viewer gets no link for this account ('' = gets one)."""
+        if a.org_level and not is_superadmin():
+            return "Link nur für Superadmins"
+        return a.link_problem
+
+    def may_reset(a) -> bool:
+        return a.is_active and not a.saml and (not a.org_level or is_superadmin())
+
     def link(a) -> str:
-        return public_url + account_login_path(secret, a.user_id, a.default_password)
+        return public_url + account_login_path(secret, a.user_id, a.default_password, a.org_level)
 
     def linkable(user_id: int):
         a = os_client.account(user_id)
-        if not a or a.link_problem:
+        if not a or problem(a):
             abort(404)
         return a
 
@@ -53,8 +66,10 @@ def register(app, os_client, secret: str, public_url: str, admin_password: str, 
     @app.get("/__checkin/k/<int:user_id>/<token>")
     def account_login(user_id: int, token: str):
         a = os_client.account(user_id)
+        # Admin-Links gibt nur die Verwaltung eines Superadmins aus; der Token
+        # enthält die Rolle, ein alter Link passt nach einem Rollenwechsel nicht.
         if not a or a.link_problem or not check_account_token(
-            secret, user_id, a.default_password, token
+            secret, user_id, a.default_password, token, a.org_level
         ):
             log.info("Account-Link: ungültig für user %s", user_id)
             return _fail("Dieser Link funktioniert nicht (mehr).")
@@ -85,8 +100,10 @@ def register(app, os_client, secret: str, public_url: str, admin_password: str, 
             "verwaltung.html",
             accounts=accounts,
             link=link,
+            problem=problem,
+            may_reset=may_reset,
             done=request.args.get("ok", "").split(":")[0],
-            linked=sum(not a.link_problem for a in accounts),
+            linked=sum(not problem(a) for a in accounts),
         )
 
     @app.get("/__checkin/verwaltung/qr/<int:user_id>")
@@ -107,7 +124,7 @@ def register(app, os_client, secret: str, public_url: str, admin_password: str, 
     @admin_required
     def admin_account_reset(user_id: int):
         a = os_client.account(user_id)
-        if not a or a.org_level or a.saml or not a.is_active:
+        if not a or not may_reset(a):
             abort(404)
         if a.default_password:
             os_client.reset_password_to_default(user_id)

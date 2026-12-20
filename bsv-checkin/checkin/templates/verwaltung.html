@@ -13,13 +13,13 @@
   <tbody>
   {% for a in accounts %}
     <tr id="k{{ a.user_id }}" data-s="{{ (a.name ~ ' ' ~ a.username)|lower }}">
-      <td><strong>{{ a.name }}</strong><br><span class="muted">{{ a.username }}{% if a.link_problem %} · {{ a.link_problem }}{% endif %}</span></td>
+      <td><strong>{{ a.name }}</strong><br><span class="muted">{{ a.username }}{% if a.org_level %} · Admin{% endif %}{% if problem(a) %} · {{ problem(a) }}{% endif %}</span></td>
       <td><div class="actions">
-        {% if not a.link_problem %}
+        {% if not problem(a) %}
         <a class="btn small primary" href="{{ url_for('admin_account_qr', user_id=a.user_id) }}">QR zeigen</a>
         <button class="btn small copy" type="button" data-url="{{ link(a) }}">Link kopieren</button>
         {% endif %}
-        {% if a.is_active and not a.org_level and not a.saml %}
+        {% if may_reset(a) %}
         <form method="post" action="{{ url_for('admin_account_reset', user_id=a.user_id) }}" class="inline reset">
           <input type="hidden" name="csrf" value="{{ csrf }}">
           <button class="btn small" type="submit">{{ 'Auf initiales zurücksetzen' if a.default_password else 'Initialpasswort erzeugen' }}</button>

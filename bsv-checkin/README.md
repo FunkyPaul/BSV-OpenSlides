@@ -50,7 +50,10 @@ listet alle Accounts der Organisation mit **QR zeigen** und **Link kopieren**.
   Initialpasswort bekommen über **Initialpasswort erzeugen** eins.
 - Der Link enthält einen Fingerabdruck des Initialpassworts: ein neues
   Initialpasswort macht alte Links ungültig.
-- Accounts mit Organisationsrolle, inaktive und SSO-Accounts bekommen keinen Link.
+- Accounts mit Organisationsrolle (Account-Admin und höher) bekommen nur von
+  Superadmins einen Link (angemeldet über OpenSlides). Der Link enthält die Rolle:
+  nach einem Rollenwechsel braucht es einen neuen.
+- Inaktive und SSO-Accounts bekommen keinen Link.
 - Der Einlass-QR nutzt ebenfalls zuerst das Initialpasswort und setzt bei Bedarf
   darauf zurück (nur Accounts ohne Initialpasswort bekommen ein Zufallspasswort),
   damit beide Wege nebeneinander funktionieren.

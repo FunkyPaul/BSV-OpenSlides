@@ -93,9 +93,11 @@ class Account:
 
     @property
     def link_problem(self) -> str:
-        """Why this account gets no login link ('' = it gets one)."""
-        if self.org_level:
-            return "Organisationsrolle – kein Link"
+        """Why this account gets no login link ('' = it gets one).
+
+        Accounts with an organization role are checked by the Verwaltung
+        itself (only superadmins get links for them).
+        """
         if not self.is_active:
             return "inaktiv"
         if self.saml:
