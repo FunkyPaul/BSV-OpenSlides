@@ -73,7 +73,7 @@ def register(app, os_client) -> None:
     @app.before_request
     def sso_check():
         path = request.path
-        if not path.startswith(("/__checkin/helfer", "/__checkin/einrichtung", "/__checkin/api/")):
+        if not path.startswith(("/__checkin/helfer", "/__checkin/einrichtung", "/__checkin/verwaltung", "/__checkin/api/")):
             return
         cookie = request.cookies.get(COOKIE, "")
         fp, now = _fingerprint(cookie), time.time()
@@ -103,6 +103,7 @@ def register(app, os_client) -> None:
         r = jsonify(
             einlass=sso and bool(session.get("helper")),
             einrichtung=sso and bool(session.get("admin")),
+            verwaltung=sso and bool(session.get("admin")),
         )
         r.headers["Cache-Control"] = "no-store"
         return r

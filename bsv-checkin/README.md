@@ -38,6 +38,26 @@ Angular-Service-Worker standardmäßig durch. Deshalb liegt der Dienst unter
   „Tagesordnung“: Punkte als Liste eintippen (eingerückt = Unterpunkt, `| 15` = Minuten)
   oder aus einer früheren BDK übernehmen.
 
+## Verwaltung: Login-Link für jeden Account
+
+`/__checkin/verwaltung` (nur Organisations-Admins/Superadmins oder `ADMIN_PASSWORD`)
+listet alle Accounts der Organisation mit **QR zeigen** und **Link kopieren**.
+
+- Der Link meldet mit Benutzername + **Initialpasswort** an und funktioniert,
+  solange das Passwort noch das initiale ist.
+- **Auf initiales zurücksetzen** (`user.reset_password_to_default`) macht einen
+  Link wieder gültig, nachdem jemand sein Passwort geändert hat. Accounts ohne
+  Initialpasswort bekommen über **Initialpasswort erzeugen** eins.
+- Der Link enthält einen Fingerabdruck des Initialpassworts: ein neues
+  Initialpasswort macht alte Links ungültig.
+- Accounts mit Organisationsrolle (Account-Admin und höher) bekommen nur von
+  Superadmins einen Link (angemeldet über OpenSlides). Der Link enthält die Rolle:
+  nach einem Rollenwechsel braucht es einen neuen.
+- Inaktive und SSO-Accounts bekommen keinen Link.
+- Der Einlass-QR nutzt ebenfalls zuerst das Initialpasswort und setzt bei Bedarf
+  darauf zurück (nur Accounts ohne Initialpasswort bekommen ein Zufallspasswort),
+  damit beide Wege nebeneinander funktionieren.
+
 ## Knöpfe in OpenSlides und Anmeldung ohne Passwort
 
 - In der OpenSlides-Kopfzeile erscheinen Knöpfe (öffnen einen neuen Tab):
@@ -61,8 +81,9 @@ Angular-Service-Worker standardmäßig durch. Deshalb liegt der Dienst unter
   `CHECKIN_SECRET` ändern macht alle gedruckten Codes ungültig.
 - QR-Login nur für Mitglieder der Gruppen Delegierte/Gäste der konfigurierten
   BDK, nie für Admin-Accounts.
-- Beim Scan wird ein neues Zufallspasswort gesetzt, das niemand sieht. Ein
-  vorher von Hand vergebenes Passwort gilt danach nicht mehr.
+- Beim Scan wird mit dem Initialpasswort angemeldet; passt es nicht mehr, wird
+  das Passwort darauf zurückgesetzt (ohne Initialpasswort: Zufallspasswort, das
+  niemand sieht). Ein selbst geändertes Passwort gilt danach nicht mehr.
 - Helfer-Bereich mit eigenem Passwort, CSRF-Schutz, Sitzung 12 h.
 
 ## Installation (Server)

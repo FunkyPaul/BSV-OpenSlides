@@ -1,0 +1,14 @@
+<header>
+  <h1>Verwaltung · Accounts</h1>
+  <a href="{{ url_for('admin_accounts') }}">Alle Accounts</a>
+  <a href="{{ url_for('helper_index') }}">Einlass</a>
+  <a href="{{ url_for('setup_index') }}">Einrichtung</a>
+  {% if sso %}
+  <a href="{{ os_url }}/" title="Angemeldet über OpenSlides{% if sso_name %} als {{ sso_name }}{% endif %}">OpenSlides</a>
+  {% else %}
+  <form method="post" action="{{ url_for('setup_logout') }}" class="inline">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn small" style="background:transparent;border-color:#fff" type="submit">Abmelden</button>
+  </form>
+  {% endif %}
+</header>
