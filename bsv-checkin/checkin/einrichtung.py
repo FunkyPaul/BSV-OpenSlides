@@ -23,6 +23,7 @@ from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
 VORLAGE_PATH = Path(__file__).parent / "data" / "vorlage.json"
+NEXT_OK = ("/__checkin/einrichtung", "/__checkin/verwaltung")  # nach dem Login dorthin zurück
 TZ = ZoneInfo("Europe/Berlin")
 
 
@@ -535,7 +536,7 @@ def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_P
     def setup_login():
         if session.get("admin"):  # z. B. schon über OpenSlides angemeldet
             nxt = request.args.get("next", "")
-            return redirect(nxt if nxt.startswith("/__checkin/einrichtung") else url_for("setup_index"))
+            return redirect(nxt if nxt.startswith(NEXT_OK) else url_for("setup_index"))
         if not admin_password:
             abort(404)
         error = None
@@ -547,7 +548,7 @@ def register(app, os_client, admin_password: str, vorlage_path: Path = VORLAGE_P
                 session["helper"] = True  # Admins dürfen auch den Einlass bedienen
                 session["csrf"] = secrets.token_urlsafe(16)
                 nxt = request.args.get("next", "")
-                return redirect(nxt if nxt.startswith("/__checkin/einrichtung") else url_for("setup_index"))
+                return redirect(nxt if nxt.startswith(NEXT_OK) else url_for("setup_index"))
             time.sleep(1.5)
             error = "Falsches Passwort"
             app.logger.info("Einrichtungs-Login fehlgeschlagen von %s", request.remote_addr)

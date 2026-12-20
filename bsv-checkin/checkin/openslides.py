@@ -63,6 +63,48 @@ class Participant:
         return f"{self.first_name} {self.last_name}".strip() or self.username
 
 
+ACCOUNT_FIELDS = (
+    "username",
+    "first_name",
+    "last_name",
+    "default_password",
+    "organization_management_level",
+    "is_active",
+    "saml_id",
+    "meeting_ids",
+)
+
+
+@dataclass
+class Account:
+    user_id: int
+    username: str
+    first_name: str
+    last_name: str
+    default_password: str
+    org_level: str
+    is_active: bool
+    saml: bool
+    meeting_ids: list[int]
+
+    @property
+    def name(self) -> str:
+        return f"{self.first_name} {self.last_name}".strip() or self.username
+
+    @property
+    def link_problem(self) -> str:
+        """Why this account gets no login link ('' = it gets one)."""
+        if self.org_level:
+            return "Organisationsrolle – kein Link"
+        if not self.is_active:
+            return "inaktiv"
+        if self.saml:
+            return "SSO-Account – kein Passwort"
+        if not self.default_password:
+            return "kein Initialpasswort"
+        return ""
+
+
 @dataclass
 class OpenSlidesClient:
     base_url: str
@@ -255,24 +297,82 @@ class OpenSlidesClient:
             "user.set_present", [{"id": user_id, "meeting_id": meeting_id, "present": present}]
         )
 
-    def login_as(self, user_id: int, username: str) -> str:
-        """Log a participant in without a known password.
-
-        Sets a fresh random password (nobody ever sees it), logs in with it and
-        returns the raw refreshId cookie value that the browser needs.
-        """
-        password = secrets.token_urlsafe(24)
-        self.action("user.set_password", [{"id": user_id, "password": password}])
-        s = self._new_session()
-        r = s.post(
+    def password_login(self, username: str, password: str) -> str | None:
+        """Log in as a user; raw refreshId cookie value, None if the password is wrong."""
+        r = self._new_session().post(
             self._url("/system/auth/login"),
             json={"username": username, "password": password},
             timeout=self.timeout,
         )
         cookie = r.cookies.get(REFRESH_COOKIE)
-        if r.status_code != 200 or not cookie:
-            raise OpenSlidesError(f"Login für Teilnehmer fehlgeschlagen (HTTP {r.status_code})")
+        return cookie if r.status_code == 200 and cookie else None
+
+    def login_as(self, user_id: int, username: str) -> str:
+        """Log a participant in without a known password.
+
+        Tries the initial password first, so the account link of the
+        Verwaltung keeps working. If it no longer matches, the password is
+        reset to the initial one; accounts without an initial password get a
+        fresh random password (nobody ever sees it). Returns the raw refreshId
+        cookie value that the browser needs.
+        """
+        default = self.default_password(user_id)
+        if default:
+            cookie = self.password_login(username, default)
+            if cookie:
+                return cookie
+            self.reset_password_to_default(user_id)
+            password = default
+        else:
+            password = secrets.token_urlsafe(24)
+            self.action("user.set_password", [{"id": user_id, "password": password}])
+        cookie = self.password_login(username, password)
+        if not cookie:
+            raise OpenSlidesError("Login für Teilnehmer fehlgeschlagen")
         return cookie
+
+    # ------------------------------------------------------------- accounts
+    def default_password(self, user_id: int) -> str:
+        return self.get([f"user/{user_id}/default_password"]).get(
+            f"user/{user_id}/default_password"
+        ) or ""
+
+    def accounts(self, user_ids: list[int] | None = None) -> list[Account]:
+        """All accounts of the organization (or the given ones), sorted by name."""
+        if user_ids is None:
+            user_ids = self.get(["organization/1/user_ids"]).get("organization/1/user_ids") or []
+        d = self.get([f"user/{u}/{f}" for u in user_ids for f in ACCOUNT_FIELDS])
+        out = []
+        for u in user_ids:
+            if f"user/{u}/username" not in d:
+                continue  # deleted or not visible
+            g = lambda f: d.get(f"user/{u}/{f}")  # noqa: E731
+            out.append(
+                Account(
+                    user_id=u,
+                    username=g("username") or "",
+                    first_name=g("first_name") or "",
+                    last_name=g("last_name") or "",
+                    default_password=g("default_password") or "",
+                    org_level=g("organization_management_level") or "",
+                    is_active=g("is_active") is not False,
+                    saml=bool(g("saml_id")),
+                    meeting_ids=g("meeting_ids") or [],
+                )
+            )
+        out.sort(key=lambda a: (a.last_name.lower() or a.username.lower(), a.first_name.lower()))
+        return out
+
+    def account(self, user_id: int) -> Account | None:
+        found = self.accounts([user_id])
+        return found[0] if found else None
+
+    def reset_password_to_default(self, user_id: int) -> None:
+        self.action("user.reset_password_to_default", [{"id": user_id}])
+
+    def generate_new_password(self, user_id: int) -> None:
+        """New random initial password, also set as current password."""
+        self.action("user.generate_new_password", [{"id": user_id}])
 
     # ------------------------------------------------------------------ SSO
     def who_am_i(self, refresh_cookie: str) -> int | None:

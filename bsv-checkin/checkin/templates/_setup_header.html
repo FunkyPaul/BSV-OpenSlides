@@ -3,6 +3,7 @@
   <a href="{{ url_for('setup_index') }}">Übersicht</a>
   <a href="{{ url_for('setup_new') }}">+ Neue BDK</a>
   <a href="{{ url_for('helper_index') }}">Einlass</a>
+  <a href="{{ url_for('admin_accounts') }}">Verwaltung</a>
   {% if sso %}
   <a href="{{ os_url }}/" title="Angemeldet über OpenSlides{% if sso_name %} als {{ sso_name }}{% endif %}">OpenSlides</a>
   {% else %}

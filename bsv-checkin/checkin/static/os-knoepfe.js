@@ -1,8 +1,8 @@
-/* BSV: Knöpfe „Einlass“ und „Einrichtung“ in der Kopfzeile von OpenSlides.
+/* BSV: Knöpfe „Einlass“, „Einrichtung“ und „Verwaltung“ in der Kopfzeile von OpenSlides.
  *
  * Wird von nginx in die OpenSlides-Seite eingebunden. Fragt /__checkin/api/rechte,
  * ob der angemeldete Account Account-Admin (Einlass) bzw. Organisations-Admin
- * (Einrichtung) ist, und setzt die Knöpfe links neben das Konto-Symbol.
+ * (Einrichtung, Verwaltung) ist, und setzt die Knöpfe links neben das Konto-Symbol.
  * OpenSlides selbst bleibt unverändert; fehlt die Kopfzeile, passiert nichts.
  */
 (function () {
@@ -10,7 +10,8 @@
     var BAR = '.global-headbar .flex-center';
     var LINKS = [
         { key: 'einlass', href: '/__checkin/helfer', icon: 'how_to_reg', label: 'Einlass' },
-        { key: 'einrichtung', href: '/__checkin/einrichtung', icon: 'settings_suggest', label: 'Einrichtung' }
+        { key: 'einrichtung', href: '/__checkin/einrichtung', icon: 'settings_suggest', label: 'Einrichtung' },
+        { key: 'verwaltung', href: '/__checkin/verwaltung', icon: 'qr_code_2', label: 'Verwaltung' }
     ];
     var rights = null;
     var lastAsk = 0;

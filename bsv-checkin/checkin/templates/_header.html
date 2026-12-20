@@ -2,7 +2,8 @@
   <h1>Einlass · {{ meeting_name or "BDK" }}</h1>
   <a href="{{ url_for('helper_index') }}">Liste</a>
   <a href="{{ url_for('helper_new') }}">+ Nachmeldung</a>
-  {% if is_admin %}<a href="{{ url_for('setup_index') }}">Einrichtung</a>{% endif %}
+  {% if is_admin %}<a href="{{ url_for('setup_index') }}">Einrichtung</a>
+  <a href="{{ url_for('admin_accounts') }}">Verwaltung</a>{% endif %}
   {% if sso %}
   <a href="{{ os_url }}/" title="Angemeldet über OpenSlides{% if sso_name %} als {{ sso_name }}{% endif %}">OpenSlides</a>
   {% else %}

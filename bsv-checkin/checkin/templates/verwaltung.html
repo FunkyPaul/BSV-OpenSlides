@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Verwaltung · BSV Check-in{% endblock %}
+{% block header %}{% include "_verwaltung_header.html" %}{% endblock %}
+{% block body %}
+{% if done %}
+<p class="ok">{% if done == 'erzeugt' %}Neues Initialpasswort erzeugt – Link und QR-Code sind neu.{% else %}Passwort auf das initiale zurückgesetzt – Link und QR-Code funktionieren wieder.{% endif %}</p>
+{% endif %}
+<p class="muted">Jeder Link meldet mit Benutzername + Initialpasswort an. Hat jemand sein Passwort geändert,
+  hilft „Auf initiales zurücksetzen“. {{ linked }} von {{ accounts|length }} Accounts haben einen Link.</p>
+<input id="q" type="search" placeholder="Name oder Benutzername suchen …" autofocus>
+<table id="list">
+  <thead><tr><th>Account</th><th></th></tr></thead>
+  <tbody>
+  {% for a in accounts %}
+    <tr id="k{{ a.user_id }}" data-s="{{ (a.name ~ ' ' ~ a.username)|lower }}">
+      <td><strong>{{ a.name }}</strong><br><span class="muted">{{ a.username }}{% if a.link_problem %} · {{ a.link_problem }}{% endif %}</span></td>
+      <td><div class="actions">
+        {% if not a.link_problem %}
+        <a class="btn small primary" href="{{ url_for('admin_account_qr', user_id=a.user_id) }}">QR zeigen</a>
+        <button class="btn small copy" type="button" data-url="{{ link(a) }}">Link kopieren</button>
+        {% endif %}
+        {% if a.is_active and not a.org_level and not a.saml %}
+        <form method="post" action="{{ url_for('admin_account_reset', user_id=a.user_id) }}" class="inline reset">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button class="btn small" type="submit">{{ 'Auf initiales zurücksetzen' if a.default_password else 'Initialpasswort erzeugen' }}</button>
+        </form>
+        {% endif %}
+      </div></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<script>
+  const q = document.getElementById('q');
+  q.addEventListener('input', () => {
+    const v = q.value.trim().toLowerCase();
+    document.querySelectorAll('#list tbody tr').forEach(tr => {
+      tr.style.display = !v || tr.dataset.s.includes(v) ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('button.copy').forEach(b => b.addEventListener('click', () => {
+    const done = () => { b.textContent = 'Kopiert ✓'; setTimeout(() => b.textContent = 'Link kopieren', 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.url).then(done, () => prompt('Link:', b.dataset.url));
+    else prompt('Link:', b.dataset.url);
+  }));
+  document.querySelectorAll('form.reset').forEach(f => f.addEventListener('submit', e => {
+    if (!confirm('Passwort dieses Accounts jetzt auf das initiale setzen? Offene Sitzungen des Accounts werden abgemeldet.')) e.preventDefault();
+  }));
+</script>
+{% endblock %}

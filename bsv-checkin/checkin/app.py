@@ -26,7 +26,7 @@ from flask import (
     url_for,
 )
 
-from . import einrichtung, pdf, sso
+from . import einrichtung, pdf, sso, verwaltung
 from .active import DEFAULT_PATH as DEFAULT_ACTIVE_PATH, ActiveMeeting, read_active
 from .openslides import OpenSlidesClient, OpenSlidesError, Participant
 from .tokens import check_token, login_path
@@ -292,6 +292,10 @@ def create_app(config: Config | None = None, client: OpenSlidesClient | None = N
         return r
 
     einrichtung.register(app, os_client, cfg.admin_password, active_path=active_path, current=cur)
+
+    verwaltung.register(
+        app, os_client, cfg.checkin_secret, cfg.public_url, cfg.admin_password, current=cur
+    )
 
     @app.get("/__checkin/health")
     def health():
